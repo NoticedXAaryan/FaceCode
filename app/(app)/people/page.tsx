@@ -1,3 +1,4 @@
+import { Peek } from '@/components/buddy';
 import { PeopleSearch } from '@/components/people-search';
 import { PersonRow } from '@/components/person-row';
 import { ButtonLink, Empty, PageTitle } from '@/components/ui';
@@ -21,7 +22,7 @@ export default async function Page() {
       <section>
         {connected.length > 0 && <h2 className="mb-3 text-xl font-extrabold">Connections</h2>}
         {connected.length > 0 ? <PeopleSearch people={connected} /> : (
-          <Empty title="No connections yet" action={<><ButtonLink href="/scan">Scan someone</ButtonLink><ButtonLink href="/me" variant="soft">Show my code</ButtonLink></>}>
+          <Empty tone="rose" art={<Peek who={['ben', 'ines']} />} title="No connections yet" action={<><ButtonLink href="/scan">Scan someone</ButtonLink><ButtonLink href="/me" variant="soft">Show my code</ButtonLink></>}>
             When you meet someone you want to keep in touch with, open their card and tap Connect.
           </Empty>
         )}

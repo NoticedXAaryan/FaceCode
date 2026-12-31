@@ -1,3 +1,4 @@
+import { Peek } from '@/components/buddy';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, ButtonLink, Empty, PageTitle } from '@/components/ui';
@@ -20,7 +21,7 @@ export default async function Page() {
         </Link>
       )}
       {circles.length === 0 ? (
-        <Empty title="Start your first circle" action={<ButtonLink href="/circles/new">Create a circle</ButtonLink>}>
+        <Empty tone="violet" art={<Peek who={['maya', 'otis', 'sam']} />} title="Start your first circle" action={<ButtonLink href="/circles/new">Create a circle</ButtonLink>}>
           A circle is any group that wants to know each other’s names: a class, a club, a new team, a party. Got an invite? Open the link or scan its code.
         </Empty>
       ) : (

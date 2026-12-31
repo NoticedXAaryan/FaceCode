@@ -24,3 +24,9 @@ export const googleEnabled = () =>
   Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && appUrl());
 
 export const secureCookies = () => production && !appUrl()?.startsWith('http://');
+
+/** Who is responsible for this site, for the privacy and terms pages. */
+export const operator = () => ({
+  name: process.env.OPERATOR_NAME?.trim() || 'the people who host this site',
+  email: process.env.CONTACT_EMAIL?.trim() || null,
+});

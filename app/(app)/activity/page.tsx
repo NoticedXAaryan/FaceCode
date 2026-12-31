@@ -1,3 +1,4 @@
+import { Peek } from '@/components/buddy';
 import Link from 'next/link';
 import { MarkRead } from '@/components/mark-read';
 import { Avatar, Empty, PageTitle } from '@/components/ui';
@@ -23,7 +24,7 @@ export default async function Page() {
       <PageTitle>Activity</PageTitle>
       <MarkRead when={items.some((n) => n.unread)} />
       {items.length === 0 ? (
-        <Empty title="Nothing yet">Whenever someone recognises you, you’ll see it here. Connection requests and new circle members show up too.</Empty>
+        <Empty tone="teal" art={<Peek who={['yuki']} />} title="Nothing yet">Whenever someone recognises you, you’ll see it here. Connection requests and new circle members show up too.</Empty>
       ) : (
         <ul className="overflow-hidden rounded-3xl bg-card">
           {items.map((n) => (

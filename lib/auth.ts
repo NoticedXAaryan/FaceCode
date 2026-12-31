@@ -6,6 +6,7 @@ import type { Color } from './constants';
 import { randomToken, sha256 } from './crypto';
 import { q } from './db';
 import { secureCookies } from './env';
+import { housekeeping } from './housekeeping';
 
 const COOKIE = 'fc_session';
 const DAYS = 60;
@@ -32,7 +33,9 @@ export async function createSession(userId: string) {
     `insert into fc.sessions (token_hash, user_id, expires_at) values ($1, $2, now() + make_interval(days => $3))`,
     [sha256(token), userId, DAYS],
   );
-  await q('delete from fc.sessions where user_id = $1 and expires_at < now()', [userId]);
+  // Sessions last 60 days at most, so signing in is a good enough sign of life.
+  await q('update fc.users set last_seen_at = now() where id = $1', [userId]);
+  await housekeeping();
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',

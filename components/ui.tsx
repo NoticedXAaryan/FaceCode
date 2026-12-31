@@ -115,12 +115,15 @@ export function PageTitle({ children, action, back }: { children: ReactNode; act
   );
 }
 
-export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+export function Empty({ title, children, action, art, tone = 'sun' }: { title: string; children: ReactNode; action?: ReactNode; art?: ReactNode; tone?: Color }) {
   return (
-    <div className="rounded-3xl border-2 border-dashed border-line px-6 py-10 text-center">
-      <h2 className="text-xl font-bold">{title}</h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-pretty text-muted">{children}</p>
-      {action && <div className="mt-5 flex justify-center gap-2">{action}</div>}
+    <div className="overflow-hidden rounded-3xl bg-card text-center">
+      {art && <div className={`tone-${tone} toned pt-6`}>{art}</div>}
+      <div className="px-6 py-8">
+        <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
+        <p className="mx-auto mt-1.5 max-w-sm text-pretty text-muted">{children}</p>
+        {action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
+      </div>
     </div>
   );
 }

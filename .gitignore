@@ -1,13 +1,23 @@
 node_modules/
+.next/
+.data/
 .env
-.expo/
-.expo-shared/
-dist/
-npm-debug.*
+.env.*
+!.env.example
 *.log
+*.tsbuildinfo
+next-env.d.ts
 .DS_Store
+.vercel/
 
-# IDE & AI Metadata
+# Copied from node_modules by scripts/copy-assets.mjs
+public/models/
+public/vendor/
+
+test-results/
+playwright-report/
+
+# IDE & AI metadata
 .agents/
 .claude/
 .cursor/

@@ -6,7 +6,10 @@ import { HttpError, parse, rateLimit, userRoute } from '@/lib/http';
 export const POST = userRoute(async ({ req, user }) => {
   if (!user.username) throw new HttpError(403, 'Finish your card first.');
   await rateLimit(`join:${user.id}`, 30, 600);
-  const { code } = await parse(req, z.object({ code: z.string().max(40).toLowerCase() }));
+  const { code, recognisable } = await parse(
+    req,
+    z.object({ code: z.string().max(40).toLowerCase(), recognisable: z.boolean().default(true) }),
+  );
   return tx(async (q) => {
     // Locking the circle keeps the member limit honest when many people join at once.
     const [circle] = await q<{ id: string; ended: boolean; members: number; mine: number }>(
@@ -22,7 +25,7 @@ export const POST = userRoute(async ({ req, user }) => {
     if (circle.ended) throw new HttpError(410, 'This circle has ended.');
     if (circle.members >= MAX_MEMBERS) throw new HttpError(409, 'This circle is full.');
     if (circle.mine >= MAX_CIRCLES) throw new HttpError(409, `You can be in up to ${MAX_CIRCLES} circles. Leave one first.`);
-    await q('insert into fc.members (circle_id, user_id) values ($1, $2)', [circle.id, user.id]);
+    await q('insert into fc.members (circle_id, user_id, recognisable) values ($1, $2, $3)', [circle.id, user.id, recognisable]);
     await q(
       `insert into fc.notifications (user_id, type, actor_id, circle_id)
        select user_id, 'joined', $2, $1 from fc.members where circle_id = $1 and role in ('owner', 'admin')

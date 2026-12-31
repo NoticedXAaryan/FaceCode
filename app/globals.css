@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --bg: #f1f2f4;
+  --card: #ffffff;
+  --sunk: #e7e9ec;
+  --ink: #15171c;
+  --muted: #5c626e;
+  --line: #dcdfe4;
+  --action: #15171c;
+  --on-action: #ffffff;
+  --danger: #c62f14;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #101216;
+  --card: #1a1d23;
+  --sunk: #252931;
+  --ink: #f3f4f6;
+  --muted: #a0a7b4;
+  --line: #2d323b;
+  --action: #ffd21f;
+  --on-action: #15171c;
+  --danger: #ff8a70;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-danger: var(--danger);
+  --color-coal: #15171c;
+  --color-sun: #ffd21f;
+  --color-tomato: #ff6a4a;
+  --color-rose: #ff9ac1;
+  --color-violet: #6b4ce6;
+  --color-cobalt: #2a55f5;
+  --color-teal: #2cc4b2;
+  --color-leaf: #6fd07a;
+  --font-display: 'Gabarito Variable', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --radius-tag: 1.5rem;
+}
+
+/* Each person and circle owns a colour. .tone-x paints with it. */
+.tone-sun { --tone: var(--color-sun); --on-tone: #15171c; }
+.tone-tomato { --tone: var(--color-tomato); --on-tone: #15171c; }
+.tone-rose { --tone: var(--color-rose); --on-tone: #15171c; }
+.tone-violet { --tone: var(--color-violet); --on-tone: #ffffff; }
+.tone-cobalt { --tone: var(--color-cobalt); --on-tone: #ffffff; }
+.tone-teal { --tone: var(--color-teal); --on-tone: #15171c; }
+.tone-leaf { --tone: var(--color-leaf); --on-tone: #15171c; }
+@utility toned { background-color: var(--tone); color: var(--on-tone); }
+
+@layer base {
+  * { border-color: var(--line); -webkit-tap-highlight-color: transparent; }
+  html { scroll-padding-block: 1.5rem 7rem; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100dvh; overflow-wrap: break-word; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button, a, label, summary { touch-action: manipulation; }
+  button:not(:disabled), summary, label:has(input:not(:disabled)) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 2px; }
+  [data-theme='dark'] :focus-visible { outline-color: var(--color-sun); }
+  ::selection { background: var(--color-sun); color: var(--color-coal); }
+  dialog { color: inherit; }
+}
+
+/* The app's one signature move: a name tag being slapped on. */
+@keyframes slap {
+  0% { opacity: 0; transform: scale(1.5) rotate(-9deg); }
+  60% { opacity: 1; transform: scale(0.96) rotate(1.5deg); }
+  100% { transform: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes float { 50% { translate: 0 -8px; } }
+@utility animate-slap { animation: slap 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+@utility animate-rise { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@utility animate-fade { animation: fade 0.2s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

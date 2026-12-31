@@ -8,7 +8,8 @@ import { sendVerification } from '@/lib/mail';
 import { signup } from '@/lib/validation';
 
 export const POST = publicRoute(async ({ req }) => {
-  await rateLimit(`signup:${clientIp(req)}`, 20, 3600);
+  // Generous on purpose: a whole class or party may join from one Wi-Fi network at once.
+  await rateLimit(`signup:${clientIp(req)}`, 300, 3600);
   const { name, email, password } = await parse(req, signup);
   const [user] = await q<{ id: string }>(
     `insert into fc.users (name, email, password_hash) values ($1, $2, $3)

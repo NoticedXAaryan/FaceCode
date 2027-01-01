@@ -55,7 +55,7 @@ export const getInvite = async (code: string, userId: string | null) =>
       `select ${CIRCLE},
          (select u.name from fc.members o join fc.users u on u.id = o.user_id where o.circle_id = c.id and o.role = 'owner') as host,
          exists (select 1 from fc.members m where m.circle_id = c.id and m.user_id = $2) as joined,
-         (select count(*)::int from fc.photos p where p.circle_id = c.id and p.ready_at is not null and p.audience <> 'me' and p.created_at > now() - interval '${KEEP.photoDays} days') as photos
+         (select count(*)::int from fc.photos p where p.circle_id = c.id and p.ready_at is not null and (p.audience <> 'me' or p.asking) and p.created_at > now() - interval '${KEEP.photoDays} days') as photos
        from fc.circles c where c.invite_code = $1`,
       [code.toLowerCase(), userId],
     )

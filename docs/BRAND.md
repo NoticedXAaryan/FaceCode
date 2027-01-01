@@ -1,8 +1,8 @@
 # Brand
 
-**The promise:** you had to be there. FaceCode counts time spent in the same room and nothing else.
+**The promise:** photos that find you. Everyone drops in what they took, and each person gets the ones they're in.
 
-**The idea:** a name tag that sticks to the person. "Hello, I'm" is on the selfie, the card and the main animation.
+**The idea:** a name tag that sticks to the person. "Hello, I'm" is on the card, the selfie picture and the main animation. "You had to be there" stays as the line on selfie pictures.
 
 ## Name and logo
 
@@ -12,7 +12,7 @@ FaceCode, one word, capital F and C. The mark is a face made of the corner squar
 
 | Name | Value | Use |
 | --- | --- | --- |
-| Sun | `#ffd21f` | The brand. Hero areas, the selfie button, primary buttons in dark mode |
+| Sun | `#ffd21f` | The brand. Hero areas, the add button, primary buttons in dark mode |
 | Coal | `#15171c` | Text, primary buttons, dark sections |
 | Tomato, Rose, Violet, Cobalt, Teal, Leaf | `#ff6a4a` `#ff9ac1` `#6b4ce6` `#2a55f5` `#2cc4b2` `#6fd07a` | Belong to people and circles |
 
@@ -29,7 +29,7 @@ Both are bundled with the app. Nothing loads from Google.
 
 - **Slap** (0.38s): a tag lands slightly crooked, then settles. Only for name tags and results.
 - **Rise** (0.28s): screens and cards arriving.
-- **Flash**: one quick white blink when the website's selfie is taken. Never repeated by itself.
+- **Flash**: one quick white blink when the website's photo is taken. Never repeated by itself.
 - On the website, people blink, look around and follow the pointer, and sections settle in as you scroll.
 
 Everything stops for people who ask their device for less motion.

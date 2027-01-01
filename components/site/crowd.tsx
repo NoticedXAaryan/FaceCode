@@ -7,7 +7,7 @@ import { Buddy, type BuddyName } from '../buddy';
 
 type Guest = { who: BuddyName; name: string | null; color: Color; /** Percent from the left, and height as a share of the scene. */ x: number; size: number; back?: boolean };
 
-/** Freya isn't in the circle, so the selfie leaves her alone. */
+/** Freya isn't in the circle, so the photo doesn't find her. */
 const GUESTS: Guest[] = [
   { who: 'otis', name: 'Otis', color: 'tomato', x: 13, size: 0.74, back: true },
   { who: 'freya', name: null, color: 'sun', x: 39, size: 0.7, back: true },
@@ -21,7 +21,7 @@ const GUESTS: Guest[] = [
 export function Crowd() {
   const scene = useRef<HTMLButtonElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  /** How many selfies so far. */
+  /** How many photos so far. */
   const [shots, setShots] = useState(0);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export function Crowd() {
   const unit = Math.min((size.h - 60) / tallest, size.w * (small ? 0.74 : 0.86), 560);
   return (
     <button
-      ref={scene} type="button" onClick={() => setShots((n) => n + 1)} aria-label="Take the selfie"
+      ref={scene} type="button" onClick={() => setShots((n) => n + 1)} aria-label="Take a photo"
       className="group relative block size-full select-none outline-none"
     >
       {size.w > 0 && GUESTS.map((g, i) => {
@@ -67,7 +67,7 @@ export function Crowd() {
       })}
       {shots > 0 && <span key={`flash-${shots}`} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 bg-white [animation:flash_0.5s_ease-out_both]" />}
       <span style={{ bottom: unit * tallest + 12 }} className="absolute left-1/2 z-4 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-coal px-4 py-2 text-sm font-bold text-white transition-transform group-hover:scale-105 group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-cobalt sm:text-base">
-        <Camera className="size-4 sm:size-5" aria-hidden="true" /><span aria-live="polite">{shots > 1 ? `Day ${13 + shots} together` : shots ? 'It counts. Take another?' : 'Say cheese'}</span>
+        <Camera className="size-4 sm:size-5" aria-hidden="true" /><span aria-live="polite">{shots > 1 ? `That’s ${shots} photos they all have` : shots ? 'They’ve all got it. Take another?' : 'Say cheese'}</span>
       </span>
     </button>
   );

@@ -23,7 +23,7 @@ test('a selfie without face recognition: add a friend, they agree, it counts', a
 
   await page.goto(url);
   await expect(page.getByRole('heading', { name: 'Not met up yet' })).toBeVisible();
-  await page.getByRole('link', { name: 'Take a selfie together' }).click();
+  await page.getByRole('link', { name: 'Selfie', exact: true }).click();
   await page.getByRole('button', { name: 'Take the selfie' }).click();
   await expect(page.getByRole('button', { name: 'Add at least one person' })).toBeDisabled();
   await page.getByRole('button', { name: 'Add Kit Lowe' }).click();

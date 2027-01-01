@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium, expect, test, type Browser } from '@playwright/test';
 import { createCircle, shot, signUp } from './helpers';
 
@@ -15,6 +16,7 @@ const camera = (clip: string): Promise<Browser> =>
   chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${dir}/${clip}.mjpeg`] });
 
 test('scan your face once, then be recognised only where you agreed to it', async ({ baseURL, contextOptions, viewport }) => {
+  test.skip(!existsSync(`${dir}/enrol.mjpeg`), 'The camera clips are missing');
   test.setTimeout(240_000);
   const [enrolCam, scanCam, groupCam] = await Promise.all(['enrol', 'scan', 'group'].map(camera));
   const phone = { ...contextOptions, baseURL, viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -103,4 +105,55 @@ test('scan your face once, then be recognised only where you agreed to it', asyn
   await expect(ana.getByRole('checkbox', { name: 'Ben Okafor' })).not.toBeChecked();
   expect(benName).toMatch(/^ben_/);
   await Promise.all([enrolCam!.close(), scanCam!.close(), groupCam!.close()]);
+});
+
+test('the selfie camera names nobody until the picture is taken', async ({ baseURL, contextOptions, viewport }, info) => {
+  test.skip(!existsSync(`${dir}/photos/group.jpg`), 'photos/group.jpg is missing');
+  test.setTimeout(240_000);
+  // Turn a still into a camera, and read one person's face out of it.
+  const plain = await chromium.launch();
+  const maker = await plain.newPage();
+  await maker.goto(baseURL!);
+  const { frame, face } = await maker.evaluate(async (b64) => {
+    const fa = await import(/* @vite-ignore */ `${location.origin}/vendor/face-api.js`);
+    await Promise.all([fa.nets.ssdMobilenetv1, fa.nets.faceLandmark68Net, fa.nets.faceRecognitionNet].map((n) => n.loadFromUri('/models')));
+    const img = new Image(); img.src = `data:image/jpeg;base64,${b64}`; await img.decode();
+    const all = await fa.detectAllFaces(img).withFaceLandmarks().withFaceDescriptors();
+    all.sort((a: { detection: { box: { width: number } } }, b: typeof a) => b.detection.box.width - a.detection.box.width);
+    const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 720;
+    const k = Math.max(1280 / img.width, 720 / img.height);
+    canvas.getContext('2d')!.drawImage(img, (1280 - img.width * k) / 2, (720 - img.height * k) / 2, img.width * k, img.height * k);
+    return { frame: canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!, face: Array.from(all[0].descriptor as Float32Array) };
+  }, readFileSync(`${dir}/photos/group.jpg`).toString('base64'));
+  await plain.close();
+  const clip = info.outputPath('group.mjpeg');
+  writeFileSync(clip, Buffer.concat(Array.from({ length: 10 }, () => Buffer.from(frame, 'base64'))));
+  const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${clip}`] });
+  const start = async (name: string, template: number[]) => {
+    const page = await (await browser.newContext({ ...contextOptions, baseURL, viewport, permissions: ['camera'] })).newPage();
+    await signUp(page, name);
+    expect((await page.request.put('/api/me/face', { data: { templates: [template, template], consent: true }, headers: { origin: baseURL! } })).ok()).toBe(true);
+    return page;
+  };
+  const ben = await start('Ben Okafor', face);
+  const { invite } = await createCircle(ben, 'Climbing club');
+  const ana = await start('Ana Ruiz', Array.from({ length: 128 }, (_, i) => (i % 2 ? 0.5 : -0.5)));
+  await ana.goto(invite);
+  await ana.getByRole('button', { name: 'Join circle' }).click();
+  await ana.waitForURL(/\/circles\//);
+
+  const posted: string[] = [];
+  ana.on('request', (r) => r.method() !== 'GET' && posted.push(r.postData() ?? ''));
+  await ana.goto('/scan');
+  await expect(ana.getByText(/\d people in the picture/)).toBeVisible({ timeout: 60_000 });
+  await ana.waitForTimeout(3000);
+  await shot(ana, 'selfie-live');
+  expect(posted).toEqual([]);
+  await expect(ana.getByText('Ben')).toHaveCount(0);
+  await ana.getByRole('button', { name: 'Take the selfie' }).click();
+  await expect(ana.getByRole('heading', { name: 'Who was there?' })).toBeVisible({ timeout: 60_000 });
+  await shot(ana, 'selfie-who');
+  await expect(ana.getByRole('checkbox', { name: 'Ben Okafor' })).toBeChecked();
+  expect(posted.join()).not.toMatch(/data:image|base64|JFIF/);
+  await browser.close();
 });

@@ -89,7 +89,7 @@ export function AddPhotos({ me, circles, start, hasFace }: { me: string; circles
       <section className="tone-sun toned rounded-[2rem] p-5" aria-live="polite">
         <h2 className="text-balance text-3xl font-extrabold leading-none tracking-tight">{looking ? `Sharing ${count(items.length, 'photo')}…` : sent.length ? `${count(sent.length, 'photo')} shared` : 'Nothing was shared'}</h2>
         <div role="progressbar" aria-label="Photos shared" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={items.length - looking} className="mt-4 h-3 overflow-hidden rounded-full bg-black/12"><div className="h-full rounded-full bg-coal transition-[width] duration-500" style={{ width: `${((items.length - looking) / items.length) * 100}%` }} /></div>
-        <ul className="mt-4 grid gap-1 font-medium">
+        <ul className="mt-4 grid gap-1 font-medium empty:hidden">
           {toPeople > 0 && <li>{toPeople} to the people in them</li>}
           {toAll > 0 && <li>{toAll} to everyone in {circle.name}</li>}
           {looking > 0 && <li>The first one takes a few seconds while we get ready.</li>}

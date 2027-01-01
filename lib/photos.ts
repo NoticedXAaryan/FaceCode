@@ -214,7 +214,7 @@ export async function takeDown(userId: string, photoId: string) {
 
 /**
  * Looks for someone among the faces nobody has claimed yet. Runs when they join,
- * add their face, or switch recognition on. Returns how many photos they're now in.
+ * add their face, or switch recognition on. Returns how many of them they can see now.
  */
 export async function findMe(userId: string, circleId: string | null = null): Promise<number> {
   const [mine] = await q<{ data: Uint8Array }>('select data from fc.faces where user_id = $1', [userId]);
@@ -240,24 +240,28 @@ export async function findMe(userId: string, circleId: string | null = null): Pr
     const face = faces[assign(numbers, me).indexOf(userId)];
     if (!face) continue;
     await tx(async (run) => {
-      const [p] = await run<{ asking: boolean; left: number } & PhotoRules>(
-        `select p.asking, c.photos_people, c.photos_unknown, c.photos_empty,
+      const [p] = await run<{ asking: boolean; audience: Audience; mine: boolean; left: number } & PhotoRules>(
+        `select p.asking, p.audience, p.uploader_id = $3 as mine, c.photos_people, c.photos_unknown, c.photos_empty,
            (select count(*)::int from fc.photo_faces x where x.photo_id = p.id and x.id <> $2) as left
          from fc.photos p join fc.circles c on c.id = p.circle_id where p.id = $1 for update of p`,
-        [photoId, face.id],
+        [photoId, face.id, userId],
       );
       if (!p) return;
       const fresh = await run('insert into fc.photo_people (photo_id, user_id, score) values ($1, $2, $3) on conflict do nothing returning 1', [photoId, userId, face.score]);
       if (!fresh.length) return;
       await run('delete from fc.photo_faces where id = $1', [face.id]);
-      found++;
+      if (p.mine) found++;
       if (p.asking) {
         const next = route(p, 1, p.left);
-        if (next.asking) return;
+        if (next.asking) return; // Somebody else in it is still unknown, so it isn't theirs to see yet.
+        if (!p.mine) found++;
         // Now everyone in it is known, so the circle's rules can answer for whoever added it.
         await run('update fc.photos set audience = $2, asking = false where id = $1', [photoId, next.audience]);
         await deliver(run, photoId);
-      } else await deliver(run, photoId, userId);
+      } else {
+        if (!p.mine && p.audience !== 'me') found++;
+        await deliver(run, photoId, userId);
+      }
     });
   }
   return found;

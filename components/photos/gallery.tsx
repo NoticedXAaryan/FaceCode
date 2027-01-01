@@ -65,7 +65,7 @@ export function Gallery({ photos, me, companions, showCircle, pickable, sorted }
       )}
       {days.map(([when, list]) => (
         <section key={when}>
-          <h2 className="mb-3 text-xl font-extrabold">{when ? <>{longDay(when)} {when.slice(0, 4) !== String(new Date().getFullYear()) && <span className="text-muted">{monthOf(when).slice(-4)}</span>}</> : 'No date'}</h2>
+          <h2 className={when || days.length > 1 ? 'mb-3 text-xl font-extrabold' : 'sr-only'}>{when ? <>{longDay(when)} {when.slice(0, 4) !== String(new Date().getFullYear()) && <span className="text-muted">{monthOf(when).slice(-4)}</span>}</> : 'No date'}</h2>
           <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
             {list.map((p) => (
               <li key={p.id} className="relative">
@@ -146,6 +146,7 @@ const AUDIENCES: [Audience, string, string][] = [['people', 'People in it', 'Onl
 function Details({ photo: p, me, companions, done }: { photo: Photo; me: string; companions: Companion[]; done: () => void }) {
   const { run, busy, router, toast } = useAction();
   const [adding, setAdding] = useState(false);
+  const [who, setWho] = useState(p.asking ? null : p.audience);
   const act = (work: () => Promise<unknown>, said: string, close = false) => run(async () => {
     await work();
     toast(said);
@@ -163,7 +164,7 @@ function Details({ photo: p, me, companions, done }: { photo: Photo; me: string;
           <div className="grid gap-2">
             {AUDIENCES.map(([value, label, hint]) => (
               <label key={value} className="relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 has-checked:border-ink has-focus-visible:outline-3 has-focus-visible:outline-cobalt">
-                <input type="radio" name="audience" className="size-5 accent-current" checked={!p.asking && p.audience === value} onChange={() => act(() => api('PATCH', '/api/photos', { ids: [p.id], audience: value }), 'Changed')} />
+                <input type="radio" name="audience" className="size-5 accent-current" checked={who === value} onChange={async () => { setWho(value); if (!(await act(() => api('PATCH', '/api/photos', { ids: [p.id], audience: value }), 'Changed'))) setWho(who); }} />
                 <span><span className="block font-semibold">{value === 'everyone' ? `Everyone in ${p.circle}` : label}</span>{hint && <span className="block text-sm text-muted">{hint}</span>}</span>
               </label>
             ))}

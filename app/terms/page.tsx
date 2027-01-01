@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Contact, Prose } from '@/components/site/chrome';
+import { KEEP } from '@/lib/housekeeping';
 
 export const metadata: Metadata = { title: 'Terms', description: 'The rules for using FaceCode.' };
 
@@ -13,16 +14,20 @@ export default function Terms() {
       <h2>Your face only</h2>
       <p>Add only your own face. Never add someone else’s, a photo of someone else, or a picture made to look like them.</p>
 
-      <h2>Scanning people</h2>
+      <h2>Photos and faces</h2>
       <ul>
-        <li>If someone asks you not to point your camera at them, don’t.</li>
+        <li>Add only photos you took or have permission to share. You keep your rights to them. You let us store them and show them to the people they’re for.</li>
+        <li>Never add intimate photos of anyone, or photos meant to embarrass someone.</li>
+        <li>If someone asks you not to take or share a photo of them, don’t. If they ask you to delete one, delete it.</li>
+        <li>Never add photos of children without a parent’s agreement.</li>
+        <li>Photos are deleted after {KEEP.photoDays} days. This isn’t a backup, so save what you want to keep.</li>
         <li>Don’t use FaceCode to follow, monitor, harass or single people out.</li>
         <li>Don’t use it for policing, access control, attendance, hiring or any decision about a person.</li>
         <li>Matches can be wrong. Check before you rely on one.</li>
       </ul>
 
       <h2>Running a circle</h2>
-      <p>Invite only people who’d expect to be in it, and tell them recognition is optional. Remove anyone who misuses it. Some places have their own rules about face recognition, such as schools and workplaces. If you start a circle there, following them is up to you.</p>
+      <p>Invite only people who’d expect to be in it, and tell them being found in photos is optional. Remove anyone who misuses it. Some places have their own rules about face recognition, such as schools and workplaces. If you start a circle there, following them is up to you.</p>
 
       <h2>What you post</h2>
       <p>Only count a selfie with people who were really there and are happy to be in it. If someone asks to be left out, leave them out.</p>

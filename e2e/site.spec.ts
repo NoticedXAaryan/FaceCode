@@ -23,19 +23,19 @@ test('the website: demos work and lead to sign-up', async ({ page }) => {
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => void (m.type() === 'error' && problems.push(m.text())));
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You had to be there.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photos that find you.');
 
-  // A selfie tags everyone in the circle, and each one is another day.
-  const shutter = page.getByRole('button', { name: 'Take the selfie' });
+  // One photo reaches everyone in the circle.
+  const shutter = page.getByRole('button', { name: 'Take a photo' });
   await expect(shutter.getByText('Ben', { exact: true })).toBeVisible();
   await shutter.click();
-  await expect(shutter.getByText('Day 15 together')).toBeVisible();
+  await expect(shutter.getByText('That’s 2 photos they all have')).toBeVisible();
 
   // Any one rule being false is enough for no match. Labels are clicked, not the
   // hidden inputs, so each click waits for the page to stop scrolling.
   await page.waitForLoadState('networkidle');
-  const noMatch = page.getByText('No match', { exact: true });
-  for (const rule of ['You’ve both joined the same circle', 'Noor has added a face scan', 'Noor has recognition switched on there', 'You’re recognisable there too']) {
+  const noMatch = page.getByText('Someone we don’t know', { exact: true });
+  for (const rule of ['You’ve both joined the same circle', 'Noor has added a face scan', 'Noor left photo finding switched on there', 'You’ve done both of those too']) {
     await page.getByText(rule).click();
     await expect(page.getByRole('switch', { name: rule })).not.toBeChecked();
     await expect(noMatch).toBeVisible();

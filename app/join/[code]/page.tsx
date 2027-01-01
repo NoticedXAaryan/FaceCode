@@ -42,7 +42,7 @@ export default async function Page({ params }: PageProps<'/join/[code]'>) {
           {circle.photos > 0 && <p className="tone-sun toned mt-5 rounded-2xl px-4 py-3 text-pretty font-display text-xl font-bold leading-snug">{circle.photos === 1 ? 'There’s a photo here already.' : `${circle.photos} photos are here already.`} {user?.has_face ? 'Join to get the ones you’re in.' : 'Scan your face to get the ones you’re in.'}</p>}
           <p className="mt-4 text-sm font-semibold text-muted">{circle.members === 1 ? '1 person' : `${circle.members} people`}{when && ` · ${when}`}</p>
           <div className="mt-6 grid gap-2">
-            {user?.username ? <JoinButton code={code} hasFace={user.has_face} /> : user ? <ButtonLink href={`/welcome?next=${next}`}>Finish your card to join</ButtonLink> : <><ButtonLink href={`/signup?next=${next}`}>Join and get my photos</ButtonLink><ButtonLink href={`/login?next=${next}`} variant="ghost">I have an account</ButtonLink></>}
+            {user?.username ? <JoinButton code={code} hasFace={user.has_face} /> : user ? <ButtonLink href={`/welcome?next=${next}`}>Finish your card to join</ButtonLink> : <><ButtonLink href={`/signup?next=${next}`}>{circle.photos ? 'Join and get my photos' : 'Create your card to join'}</ButtonLink><ButtonLink href={`/login?next=${next}`} variant="ghost">I have an account</ButtonLink></>}
           </div>
         </div>
         <p className="mx-auto mt-5 max-w-sm text-pretty text-center text-sm font-medium">People in this circle will see your card. If you’ve added your face, photos they add can find you, until you leave or switch it off.</p>

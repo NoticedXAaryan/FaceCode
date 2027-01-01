@@ -10,11 +10,11 @@ import { buttonClass, Switch } from '../ui';
 const RULES = [
   { id: 'circle', label: 'You’ve both joined the same circle' },
   { id: 'face', label: 'Noor has added a face scan' },
-  { id: 'on', label: 'Noor has recognition switched on there' },
-  { id: 'you', label: 'You’re recognisable there too' },
+  { id: 'on', label: 'Noor left photo finding switched on there' },
+  { id: 'you', label: 'You’ve done both of those too' },
 ] as const;
 
-/** Every rule has to be true. Flip any one and the name goes away. */
+/** Every rule has to be true. Flip any one and the photo stays with whoever took it. */
 export function RulesDemo() {
   const [rules, setRules] = useState<Record<string, boolean>>({ circle: true, face: true, on: true, you: true });
   const known = RULES.every((r) => rules[r.id]);
@@ -27,12 +27,12 @@ export function RulesDemo() {
         </svg>
         <div key={String(known)} className="absolute inset-x-0 bottom-5 flex justify-center">
           {known ? (
-            <div className="tone-sun toned animate-slap rounded-[1.2rem] p-1.5 text-center shadow-xl"><p className="px-3 pb-1 text-sm font-bold">Hello, I’m</p><p className="rounded-xl bg-white px-7 py-1.5 font-display text-3xl font-extrabold text-coal">Noor</p></div>
-          ) : <p className="animate-slap rounded-full bg-coal px-5 py-2.5 font-bold text-white">No match</p>}
+            <div className="tone-sun toned animate-slap rounded-[1.2rem] p-1.5 text-center shadow-xl"><p className="px-3 pb-1 text-sm font-bold">Sent to</p><p className="rounded-xl bg-white px-7 py-1.5 font-display text-3xl font-extrabold text-coal">Noor</p></div>
+          ) : <p className="animate-slap rounded-full bg-coal px-5 py-2.5 font-bold text-white">Someone we don’t know</p>}
         </div>
       </div>
       <fieldset className="grid gap-1">
-        <legend className="mb-3 font-display text-2xl font-bold">All four have to be true. Try switching one off.</legend>
+        <legend className="mb-3 font-display text-2xl font-bold">Your photo only finds Noor if all four are true. Try switching one off.</legend>
         {RULES.map((r) => (
           <div key={r.id} className="border-b border-white/12 py-3.5 last:border-0 [--color-line:rgb(255_255_255/.22)] [--line:rgb(255_255_255/.22)]">
             <Switch label={r.label} checked={rules[r.id]!} onChange={(v) => setRules((now) => ({ ...now, [r.id]: v }))} />

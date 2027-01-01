@@ -1,6 +1,6 @@
 import 'server-only';
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { appSecret } from './env';
+import { appSecrets } from './env';
 
 export const randomToken = () => randomBytes(32).toString('base64url');
 export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -35,25 +35,36 @@ export async function verifyPassword(password: string, stored: string | null | u
   return timingSafeEqual(actual, Buffer.from(key!, 'base64')) && Boolean(stored);
 }
 
-let faceKey: Buffer | undefined;
-const getFaceKey = () =>
-  (faceKey ??= Buffer.from(hkdfSync('sha256', appSecret(), '', 'facecode/face-template/v1', 32)));
+let faceKeys: Buffer[] | undefined;
+const getFaceKeys = () =>
+  (faceKeys ??= appSecrets().map((secret) => Buffer.from(hkdfSync('sha256', secret, '', 'facecode/face-template/v1', 32))));
 
 /** AES-256-GCM, bound to its owner so a template cannot be moved to another account. */
 export function sealTemplates(userId: string, templates: number[][]): Buffer {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', getFaceKey(), iv).setAAD(Buffer.from(userId));
+  const cipher = createCipheriv('aes-256-gcm', getFaceKeys()[0]!, iv).setAAD(Buffer.from(userId));
   const plain = Buffer.from(Float32Array.from(templates.flat()).buffer);
   const body = Buffer.concat([cipher.update(plain), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]);
 }
 
-export function openTemplates(userId: string, sealed: Uint8Array): Float32Array[] {
-  const data = Buffer.from(sealed);
-  const decipher = createDecipheriv('aes-256-gcm', getFaceKey(), data.subarray(0, 12))
+function decrypt(key: Buffer, userId: string, data: Buffer): Buffer {
+  const decipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12))
     .setAAD(Buffer.from(userId))
     .setAuthTag(data.subarray(12, 28));
-  const plain = Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]);
+  return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]);
+}
+
+export function openTemplates(userId: string, sealed: Uint8Array): Float32Array[] {
+  const data = Buffer.from(sealed);
+  let plain: Buffer | undefined;
+  for (const key of getFaceKeys()) {
+    try {
+      plain = decrypt(key, userId, data);
+      break;
+    } catch {}
+  }
+  if (!plain) throw new Error('This face template can’t be read with the current secrets.');
   const all = new Float32Array(plain.length / 4);
   for (let i = 0; i < all.length; i++) all[i] = plain.readFloatLE(i * 4);
   return Array.from({ length: all.length / 128 }, (_, i) => all.subarray(i * 128, (i + 1) * 128));

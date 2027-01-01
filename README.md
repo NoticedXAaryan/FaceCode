@@ -40,8 +40,8 @@ It needs a Node host and a Postgres database (version 14 or later). On Vercel wi
 | Variable | Needed | What it is |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Postgres connection string |
-| `APP_SECRET` | yes | Encrypts face data. Make one with `openssl rand -base64 48`. **If you change or lose it, everyone has to scan their face again.** |
-| `APP_URL` | yes | Public address, such as `https://facecode.example.com` |
+| `APP_SECRET` | recommended | Encrypts face data. Make one with `openssl rand -base64 48`. **If you change or lose it, everyone has to scan their face again.** Without it, the database password is used, so changing that password has the same effect. You can add it later without losing anything. |
+| `APP_URL` | yes, except on Vercel | Public address, such as `https://facecode.example.com`. On Vercel the project's own address is used. |
 | `OPERATOR_NAME`, `CONTACT_EMAIL` | before inviting anyone | Who is responsible for people's data. Shown on the privacy and terms pages. |
 | `RESEND_API_KEY`, `MAIL_FROM` | recommended | Password resets and email confirmation, through [Resend](https://resend.com). Without them, nobody can recover a lost password. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | "Continue with Google". Redirect address: `{APP_URL}/api/auth/google/callback` |

@@ -24,7 +24,14 @@ export async function recognise(scannerId: string, faces: number[][]): Promise<R
      group by u.id, f.data`,
     [scannerId],
   );
-  const people = candidates.map((c) => ({ id: c.id, templates: openTemplates(c.id, c.data) }));
+  const people = candidates.flatMap((c) => {
+    try {
+      return [{ id: c.id, templates: openTemplates(c.id, c.data) }];
+    } catch (error) {
+      console.error(`Face of ${c.id} skipped:`, error); // One bad row must not stop everyone else's scans.
+      return [];
+    }
+  });
   const byId = new Map(candidates.map(({ data: _, ...person }) => [person.id, person]));
   const results = faces.map((face) => identify(face, people).map((id) => byId.get(id)!));
 

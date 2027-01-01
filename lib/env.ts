@@ -9,11 +9,22 @@ export function appUrl(): string | null {
   return production ? null : 'http://localhost:3000';
 }
 
-export function appSecret(): string {
-  const secret = process.env.APP_SECRET;
-  if (secret && secret.length >= 32) return secret;
-  if (production) throw new Error('APP_SECRET must be set to at least 32 characters. See .env.example.');
-  return 'development-only-secret-do-not-use-in-production';
+/**
+ * Secrets for encrypting face data. The first one is used for new data, all of them for reading.
+ * Without APP_SECRET, the database password stands in: it's equally private and never stored in the
+ * database itself. Setting APP_SECRET later keeps older data readable.
+ */
+export function appSecrets(): string[] {
+  const own = process.env.APP_SECRET ?? '';
+  if (own && own.length < 32) throw new Error('APP_SECRET must be at least 32 characters. See .env.example.');
+  let fallback = '';
+  try {
+    fallback = decodeURIComponent(new URL(process.env.DATABASE_URL ?? '').password);
+  } catch {}
+  const secrets = [own, fallback.length >= 12 ? `db:${fallback}` : ''].filter(Boolean);
+  if (secrets.length) return secrets;
+  if (production) throw new Error('Set APP_SECRET to at least 32 characters. See .env.example.');
+  return ['development-only-secret-do-not-use-in-production'];
 }
 
 /** In development, emails are printed to the terminal instead of being sent. */

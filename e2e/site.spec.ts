@@ -112,7 +112,7 @@ test('the name quiz brings back the ones you miss', async ({ browser, page }) =>
     await context.close();
   }));
   await page.goto(url);
-  await page.getByRole('link', { name: /names/i }).click();
+  await page.getByRole('link', { name: 'Quiz' }).click();
 
   const face = page.getByRole('img', { name: 'Someone in this circle' });
   const answer = async () => names[(await face.getAttribute('src'))!.split('/').pop()!]!;

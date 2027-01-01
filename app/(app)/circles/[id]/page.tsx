@@ -44,7 +44,7 @@ export default async function Page({ params, searchParams }: PageProps<'/circles
       <div className="flex flex-wrap gap-2 empty:hidden">
         {!circle.ended && <InviteButton quiet={circle.members > 1} circle={{ id, name: circle.name }} url={url} qr={<Qr value={url} label={`QR code to join ${circle.name}`} />} canReplace={circle.role !== 'member'} startOpen={(await searchParams).invite === '1'} />}
         {!circle.ended && circle.members > 1 && <ButtonLink href={`/scan?circle=${id}`} variant="soft" className="flex-1"><Camera className="size-5" /> Selfie</ButtonLink>}
-        {learnable >= 3 && <ButtonLink href={`/circles/${id}/learn`} variant="soft" className="flex-1"><GraduationCap className="size-5" /> Learn names</ButtonLink>}
+        {learnable >= 3 && <ButtonLink href={`/circles/${id}/learn`} variant="soft" className="flex-1"><GraduationCap className="size-5" /> Quiz</ButtonLink>}
       </div>
       {(circle.members > 1 || days.length > 0) && <CircleWeeks days={days} />}
       {moments.length > 0 && <section><h2 className="mb-3 text-xl font-extrabold">Your moments here</h2><MomentList moments={moments} /></section>}

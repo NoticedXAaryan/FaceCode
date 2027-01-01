@@ -8,11 +8,17 @@ async function addFace(page: Page, template: number[] = Array.from({ length: 128
   const res = await page.request.put('/api/me/face', { data: { templates: [template, template], consent: true }, headers: { origin: origin(page) } });
   expect(res.ok()).toBe(true);
 }
-/** A photo of nobody: coloured stripes, different every time. */
+/** A photo of nobody: big and small coloured blocks, arranged differently for each hue. */
 const scenery = async (page: Page, hue: number, type = 'image/jpeg') => Buffer.from(await page.evaluate(async ({ hue, type }) => {
   const canvas = new OffscreenCanvas(2400, 1600);
   const ctx = canvas.getContext('2d')!;
-  for (let i = 0; i < 12; i++) { ctx.fillStyle = `hsl(${hue + i * 7} 70% ${30 + i * 4}%)`; ctx.fillRect(i * 200, 0, 200, 1600); }
+  let seed = hue * 7919 + 1;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2500; i++) {
+    const size = i < 40 ? 700 : 60;
+    ctx.fillStyle = `hsl(${hue + random() * 80} 70% ${15 + random() * 70}%)`;
+    ctx.fillRect(random() * 2400 - size / 2, random() * 1600 - size / 2, size * random(), size * random());
+  }
   const bytes = new Uint8Array(await (await canvas.convertToBlob({ type })).arrayBuffer());
   let s = ''; for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s);
@@ -36,23 +42,27 @@ test('photos with nobody in them reach the whole circle, and can be changed or d
   await ana.getByLabel('Choose photos').setInputFiles([
     { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await scenery(ana, 10) },
     { name: 'b.png', mimeType: 'image/png', buffer: await scenery(ana, 200, 'image/png') },
+    ...await Promise.all([40, 80, 120, 280].map(async (hue) => ({ name: `${hue}.jpg`, mimeType: 'image/jpeg', buffer: await scenery(ana, hue) }))),
     { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') },
   ]);
-  await expect(ana.getByRole('heading', { name: '2 photos shared' })).toBeVisible({ timeout: 120_000 });
-  await expect(ana.getByText('2 to everyone in Lisbon')).toBeVisible();
+  await expect(ana.getByRole('heading', { name: '6 photos shared' })).toBeVisible({ timeout: 120_000 });
+  await expect(ana.getByText('6 to everyone in Lisbon')).toBeVisible();
   await expect(ana.getByText('This file can’t be opened here')).toBeVisible();
   await expect(ana.getByText(/Now sending/)).toHaveCount(0, { timeout: 30_000 });
 
   // Ben is told, and finds both without asking anyone.
   await ben.goto('/activity');
-  await expect(ben.getByRole('link', { name: /2 photos/ })).toBeVisible();
+  await expect(ben.getByRole('link', { name: /6 photos/ })).toBeVisible();
   await ben.goto(`${url}/photos?tab=everyone`);
   const wall = ben.getByRole('button', { name: /^Photo/ });
-  await expect(wall).toHaveCount(2);
-  await wall.first().click();
+  await expect(ben.getByRole('heading', { name: 'Good ones to post' })).toBeVisible();
+  await expect(wall).toHaveCount(8); // All six, and two of them again as suggestions.
+  expect(await ben.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'scrolls sideways').toBeLessThanOrEqual(0);
+  await wall.nth(6).click();
   const viewer = ben.getByRole('dialog', { name: 'Photo', exact: true });
   const big = viewer.getByRole('img', { name: /^Photo/ });
   await expect.poll(() => big.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1600);
+  await ben.keyboard.press('ArrowRight');
   await ben.keyboard.press('ArrowRight');
   await expect(viewer.getByRole('button', { name: 'Next photo', includeHidden: true })).toHaveCount(0);
   await ben.evaluate(() => (navigator.canShare = () => false));
@@ -68,9 +78,9 @@ test('photos with nobody in them reach the whole circle, and can be changed or d
   await ana.getByRole('radio', { name: /Just me/ }).check({ force: true });
   await expect(ana.getByText('Changed')).toBeVisible();
   await ben.reload();
-  await expect(wall).toHaveCount(1);
+  await expect(wall).toHaveCount(7);
   await ana.goto(`${url}/photos?tab=added`);
-  for (let left = 1; left >= 0; left--) {
+  for (let left = 5; left >= 0; left--) {
     await ana.getByRole('button', { name: /^Photo/ }).first().click();
     await ana.getByRole('button', { name: 'More about this photo' }).click();
     await ana.getByRole('button', { name: 'Delete for everyone' }).click();

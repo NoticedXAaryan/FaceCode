@@ -1,7 +1,7 @@
 import { ArrowRight, Minus, Plus, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Buddy, type BuddyName } from '@/components/buddy';
+import { Buddy } from '@/components/buddy';
 import { SiteFooter, SiteHeader } from '@/components/site/chrome';
 import { Crowd } from '@/components/site/crowd';
 import { DaysDemo, QuizDemo, RulesDemo, TagMaker } from '@/components/site/demos';
@@ -79,11 +79,11 @@ export default async function Home() {
               </div>
             }>Start a circle for the trip, the party or the flat. Everyone picks their photos and they go out as they’re added.</Step>
             <Step n={2} tone="leaf" title="Everyone gets theirs" art={
-              <ul className="absolute inset-x-6 top-7 grid gap-2.5 text-coal">
+              <ul className="absolute inset-x-6 top-5 grid gap-1.5 text-coal">
                 {([['maya', 'Maya', 'sun', 38], ['ben', 'Ben', 'teal', 52], ['ines', 'Inés', 'rose', 17]] as const).map(([who, name, tone, n], i) => (
-                  <li key={who} className="flex items-center gap-3 rounded-2xl bg-white p-2 pr-4 shadow-lg" style={{ rotate: `${[-1.5, 1, -0.5][i]}deg` }}><span className={`tone-${tone} toned block size-11 overflow-hidden rounded-full`}><Buddy look={who} className="mt-1 w-full" /></span><span className="flex-1 font-display text-xl font-extrabold">{name}</span><span className="font-semibold">{n} photos</span></li>
+                  <li key={who} className="flex items-center gap-3 rounded-2xl bg-white p-2 pr-4 shadow-lg" style={{ rotate: `${[-1.5, 1, -0.5][i]}deg` }}><span className={`tone-${tone} toned block size-10 overflow-hidden rounded-full`}><Buddy look={who} className="mt-1 w-full" /></span><span className="flex-1 font-display text-xl font-extrabold">{name}</span><span className="font-semibold">{n} photos</span></li>
                 ))}
-                <li className="flex items-center gap-3 rounded-2xl bg-coal p-2 pr-4 text-white shadow-lg"><span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-white/15 text-2xl">🌅</span><span className="flex-1 font-display text-xl font-extrabold">Everyone</span><span className="font-semibold">31 photos</span></li>
+                <li className="flex items-center gap-3 rounded-2xl bg-coal p-2 pr-4 text-white shadow-lg"><span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-white/15 text-2xl">🌅</span><span className="flex-1 font-display text-xl font-extrabold">Everyone</span><span className="font-semibold">31 photos</span></li>
               </ul>
             }>Photos go to the people in them. Join late, and the ones you’re in are already waiting.</Step>
             <Step n={3} tone="rose" title="Post the good ones" art={
@@ -97,7 +97,7 @@ export default async function Home() {
 
         <section className="overflow-hidden pb-24 sm:pb-36">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <ul aria-label="What FaceCode gets rid of" className="flex flex-wrap gap-x-8 gap-y-1 font-display text-6xl font-extrabold tracking-tight text-muted/45 sm:text-8xl lg:text-9xl">{['“Send me that one”', 'Drive links', '400 to scroll', 'Squashed copies', 'Ads'].map((w) => <li key={w} className="struck relative">{w}</li>)}</ul>
+            <ul aria-label="What FaceCode gets rid of" className="flex flex-wrap gap-x-8 gap-y-1 font-display text-[min(10.5vw,8rem)] font-extrabold leading-tight tracking-tight text-muted/45">{['“Send me that one”', 'Drive links', '400 to scroll', 'Squashed copies', 'Ads'].map((w) => <li key={w} className="struck relative whitespace-nowrap">{w}</li>)}</ul>
             <p className="reveal mt-8 max-w-4xl text-balance font-display text-4xl font-extrabold leading-none tracking-tight sm:text-6xl">You’re still on the way home, and your photos are already on your phone.</p>
           </div>
         </section>

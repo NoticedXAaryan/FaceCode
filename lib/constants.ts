@@ -1,7 +1,7 @@
 export const COLORS = ['sun', 'tomato', 'rose', 'violet', 'cobalt', 'teal', 'leaf'] as const;
 export type Color = (typeof COLORS)[number];
 
-export const EMOJI = ['🎓', '💼', '🎉', '⚽', '🎵', '🎮', '📚', '🏕️', '🍕', '🎨', '💻', '🏋️', '✈️', '🏡', '🎭', '🚀', '🧪', '🙌', '🌱', '🐶'];
+export const EMOJI = ['🎉', '🏝️', '💍', '🎂', '🎓', '💼', '⚽', '🎵', '🎮', '📚', '🏕️', '🍕', '🎨', '💻', '🏋️', '✈️', '🏡', '🎭', '🚀', '🧪', '🙌', '🌱', '🐶'];
 
 export const VISIBILITIES = ['public', 'circles', 'connections'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];

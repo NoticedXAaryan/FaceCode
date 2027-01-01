@@ -36,19 +36,19 @@ export function Gallery({ photos, me, companions, showCircle, pickable, sorted }
 
   const asking = photos.filter((p) => p.asking);
   const rest = photos.filter((p) => !p.asking);
-  const best = useMemo(() => (pickable && photos.length > 3 ? picks(photos) : []), [photos, pickable]);
+  const best = useMemo(() => (pickable && photos.length > 4 ? picks(photos, Math.min(6, Math.ceil(photos.length / 3))) : []), [photos, pickable]);
   const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
   const days = [...Map.groupBy(rest, (p) => day(p) ?? '')];
   const show = (id: string, among: Photo[]) => setOpen({ id, among: among.map((p) => p.id) });
   const circles = [...Map.groupBy(asking, (p) => p.circle)];
 
   return (
-    <div className="grid gap-7">
+    <div className="grid grid-cols-1 gap-7">
       {circles.map(([circle, list]) => <Ask key={circle} photos={list} me={me} circle={circle} sorted={sorted} onOpen={(id) => show(id, list)} />)}
       {best.length > 0 && (
         <section>
           <h2 className="flex items-center gap-2 text-xl font-extrabold"><Sparkles className="size-5" aria-hidden="true" /> Good ones to post</h2>
-          <ul className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+          <ul className="-mx-4 mt-3 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0">
             {best.map(({ id, why }) => {
               const p = byId.get(id)!;
               return (

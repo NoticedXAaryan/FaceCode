@@ -8,7 +8,7 @@ Photos only find people who joined the same **circle** and agreed to it, so it c
 
 It's a web app that installs to the home screen on iPhone and Android. There's no app store step.
 
-![Home, a circle, a friend's card and the name quiz](docs/images/app.png)
+![An invite with photos waiting, photos of you, one photo, and a circle](docs/images/app.png)
 
 ## What it does
 

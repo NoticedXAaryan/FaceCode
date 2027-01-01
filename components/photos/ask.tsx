@@ -29,7 +29,7 @@ export function Ask({ photos, me, circle, sorted, onOpen }: { photos: Asking[]; 
   };
   const n = photos.length;
   return (
-    <section className="tone-rose toned grid gap-4 rounded-3xl p-5">
+    <section className="tone-rose toned grid grid-cols-1 gap-4 rounded-3xl p-5">
       <div>
         <h2 className="text-balance text-2xl font-extrabold leading-tight">{!sorted ? `Who should get ${n === 1 ? 'this one' : `these ${n}`}?` : n === 1 ? 'There’s someone we don’t know in this one' : `${n} photos have someone we don’t know`}</h2>
         <p className="mt-1 text-pretty font-medium">Only you can see {n === 1 ? 'it' : 'them'} for now.{sorted && ' If they join and add their face, they’ll get theirs by themselves.'}</p>

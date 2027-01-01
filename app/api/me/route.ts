@@ -1,9 +1,11 @@
+import { after } from 'next/server';
 import { z } from 'zod';
 import { endSession } from '@/lib/auth';
 import { removeMember } from '@/lib/circles';
 import { verifyPassword } from '@/lib/crypto';
 import { q, tx } from '@/lib/db';
 import { HttpError, parse, rateLimit, userRoute } from '@/lib/http';
+import { emptyTrash } from '@/lib/storage';
 import { firstProfile, profile } from '@/lib/validation';
 
 export const PATCH = userRoute(async ({ req, user }) => {
@@ -40,4 +42,5 @@ export const DELETE = userRoute(async ({ req, user }) => {
     await run('delete from fc.users where id = $1', [user.id]);
   });
   await endSession();
+  after(() => emptyTrash());
 });

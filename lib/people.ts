@@ -60,6 +60,7 @@ export async function getCard(viewerId: string | null, username: string): Promis
       `select distinct m.day::text as day from fc.moments m
        join fc.moment_people a on a.moment_id = m.id and a.user_id = $1 and a.confirmed_at is not null
        join fc.moment_people b on b.moment_id = m.id and b.user_id = $2 and b.confirmed_at is not null
+       union select day::text from fc.photo_days where a = least($1::uuid, $2::uuid) and b = greatest($1::uuid, $2::uuid)
        order by day desc`,
       [viewerId, u.id],
     ),
@@ -96,7 +97,9 @@ export async function getCard(viewerId: string | null, username: string): Promis
 
 export type Notification = {
   id: string;
-  type: 'recognised' | 'request' | 'accepted' | 'joined' | 'moment' | 'added' | 'wave';
+  type: 'recognised' | 'request' | 'accepted' | 'joined' | 'moment' | 'added' | 'wave' | 'photos' | 'album';
+  /** How many photos, for 'photos' and 'album'. */
+  count: number;
   created_at: Date;
   unread: boolean;
   circle: string | null;
@@ -108,7 +111,7 @@ export type Notification = {
 
 export const getNotifications = (userId: string) =>
   q<Notification>(
-    `select n.id, n.type, n.created_at, n.read_at is null as unread, c.name as circle, c.id as circle_id,
+    `select n.id, n.type, n.count, n.created_at, n.read_at is null as unread, c.name as circle, c.id as circle_id,
             u.username, u.name, u.color, u.avatar_id,
             n.moment_id, m.day::text as day,
             (n.type = 'request' and exists (select 1 from fc.connections x

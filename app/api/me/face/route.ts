@@ -2,6 +2,7 @@ import { sealTemplates } from '@/lib/crypto';
 import { q } from '@/lib/db';
 import { distance, SAME_PERSON_DISTANCE } from '@/lib/face-match';
 import { HttpError, parse, rateLimit, userRoute } from '@/lib/http';
+import { findMe } from '@/lib/photos';
 import { enrolment } from '@/lib/validation';
 
 export const PUT = userRoute(async ({ req, user }) => {
@@ -15,6 +16,7 @@ export const PUT = userRoute(async ({ req, user }) => {
      on conflict (user_id) do update set data = excluded.data, consented_at = now()`,
     [user.id, sealTemplates(user.id, templates)],
   );
+  return { found: await findMe(user.id) };
 });
 
 export const DELETE = userRoute(async ({ user }) => {

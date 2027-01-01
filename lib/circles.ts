@@ -1,9 +1,12 @@
 import 'server-only';
 import type { Color } from './constants';
 import { q, type Query } from './db';
+import { KEEP } from './housekeeping';
 import { NOT_BLOCKED, PERSON, type Person } from './people';
 
 export type Role = 'owner' | 'admin' | 'member';
+/** Where new photos go by default. See lib/photos.ts. */
+export type PhotoRules = { photos_people: 'people' | 'everyone'; photos_unknown: 'ask' | 'people'; photos_empty: 'everyone' | 'me' };
 export type Circle = {
   id: string;
   name: string;
@@ -13,11 +16,11 @@ export type Circle = {
   ends_at: Date | null;
   ended: boolean;
   members: number;
-};
+} & PhotoRules;
 export type MyCircle = Circle & { role: Role; recognisable: boolean; invite_code: string; faces: (Pick<Person, 'name' | 'color' | 'avatar_id'>)[] };
 export type Member = Person & { role: Role; scannable: boolean };
 
-const CIRCLE = `c.id, c.name, c.description, c.emoji, c.color, c.ends_at,
+const CIRCLE = `c.id, c.name, c.description, c.emoji, c.color, c.ends_at, c.photos_people, c.photos_unknown, c.photos_empty,
   coalesce(c.ends_at <= now(), false) as ended,
   (select count(*)::int from fc.members x where x.circle_id = c.id) as members`;
 
@@ -48,10 +51,11 @@ export const getMembers = (userId: string, circleId: string) =>
 /** What someone holding an invite may see before joining: no member list. */
 export const getInvite = async (code: string, userId: string | null) =>
   (
-    await q<Circle & { host: string | null; joined: boolean }>(
+    await q<Circle & { host: string | null; joined: boolean; photos: number }>(
       `select ${CIRCLE},
          (select u.name from fc.members o join fc.users u on u.id = o.user_id where o.circle_id = c.id and o.role = 'owner') as host,
-         exists (select 1 from fc.members m where m.circle_id = c.id and m.user_id = $2) as joined
+         exists (select 1 from fc.members m where m.circle_id = c.id and m.user_id = $2) as joined,
+         (select count(*)::int from fc.photos p where p.circle_id = c.id and p.ready_at is not null and p.audience <> 'me' and p.created_at > now() - interval '${KEEP.photoDays} days') as photos
        from fc.circles c where c.invite_code = $1`,
       [code.toLowerCase(), userId],
     )

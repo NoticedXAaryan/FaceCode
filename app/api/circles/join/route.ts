@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MAX_CIRCLES, MAX_MEMBERS } from '@/lib/constants';
 import { tx } from '@/lib/db';
 import { HttpError, parse, rateLimit, userRoute } from '@/lib/http';
+import { findMe } from '@/lib/photos';
 
 export const POST = userRoute(async ({ req, user }) => {
   if (!user.username) throw new HttpError(403, 'Finish your card first.');
@@ -10,7 +11,7 @@ export const POST = userRoute(async ({ req, user }) => {
     req,
     z.object({ code: z.string().max(40).toLowerCase(), recognisable: z.boolean().default(true) }),
   );
-  return tx(async (q) => {
+  const joined = await tx(async (q) => {
     // Locking the circle keeps the member limit honest when many people join at once.
     const [circle] = await q<{ id: string; ended: boolean; members: number; mine: number }>(
       `select c.id, coalesce(c.ends_at <= now(), false) as ended,
@@ -34,4 +35,5 @@ export const POST = userRoute(async ({ req, user }) => {
     );
     return { id: circle.id };
   });
+  return { ...joined, found: recognisable ? await findMe(user.id, joined.id) : 0 };
 });

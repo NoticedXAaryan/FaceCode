@@ -41,3 +41,15 @@ export const operator = () => ({
   name: process.env.OPERATOR_NAME?.trim() || 'the people who host this site',
   email: process.env.CONTACT_EMAIL?.trim() || null,
 });
+
+export type Storage =
+  | { kind: 'bucket'; endpoint: string; bucket: string; region: string; accessKey: string; secretKey: string }
+  | { kind: 'folder'; dir: string };
+/** Where shared photos are kept: an S3-compatible bucket, or a folder on a server that has a disk. Null switches the feature off. */
+export function storageSettings(): Storage | null {
+  const { S3_ENDPOINT: endpoint, S3_BUCKET: bucket, S3_ACCESS_KEY_ID: accessKey, S3_SECRET_ACCESS_KEY: secretKey, S3_REGION, PHOTO_DIR } = process.env;
+  if (endpoint && bucket && accessKey && secretKey) return { kind: 'bucket', endpoint, bucket, accessKey, secretKey, region: S3_REGION || 'auto' };
+  if (PHOTO_DIR) return { kind: 'folder', dir: PHOTO_DIR };
+  return production ? null : { kind: 'folder', dir: '.data/photos' };
+}
+export const photosEnabled = () => storageSettings() !== null;

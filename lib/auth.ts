@@ -1,12 +1,14 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { cache } from 'react';
 import type { Color } from './constants';
 import { randomToken, sha256 } from './crypto';
 import { q } from './db';
 import { secureCookies } from './env';
 import { housekeeping } from './housekeeping';
+import { emptyTrash } from './storage';
 
 const COOKIE = 'fc_session';
 const DAYS = 60;
@@ -36,6 +38,7 @@ export async function createSession(userId: string) {
   // Sessions last 60 days at most, so signing in is a good enough sign of life.
   await q('update fc.users set last_seen_at = now() where id = $1', [userId]);
   await housekeeping();
+  after(() => emptyTrash());
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',

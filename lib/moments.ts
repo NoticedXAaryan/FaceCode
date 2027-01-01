@@ -103,24 +103,26 @@ export const getMoments = (userId: string, { circleId = null, limit = 60 }: { ci
 export const getCircleDays = async (circleId: string) =>
   (
     await q<{ day: string }>(
-      `select distinct m.day::text as day from fc.moments m where m.circle_id = $1 and m.day > current_date - 400
+      `select m.day::text as day from fc.moments m where m.circle_id = $1 and m.day > current_date - 400
          and (select count(*) from fc.moment_people p where p.moment_id = m.id and p.confirmed_at is not null) > 1
+       union select day::text from fc.photo_days where circle_id = $1 and day > current_date - 400
        order by day desc`,
       [circleId],
     )
   ).map((r) => r.day);
 
 export type Friend = Person & { days: string[]; waved: boolean };
-/** Everyone you share a live circle with, and the days you were together. Two selfies on one day count once. */
+/** Everyone you share a live circle with, and the days you were together, from selfies and from photos. A day counts once. */
 export const getFriends = (userId: string) =>
   q<Friend>(
     `with together as (
-       select p.user_id, array_agg(distinct m.day::text order by m.day::text desc) as days
-       from fc.moment_people me
-       join fc.moments m on m.id = me.moment_id
-       join fc.moment_people p on p.moment_id = m.id and p.user_id <> me.user_id and p.confirmed_at is not null
-       where me.user_id = $1 and me.confirmed_at is not null
-       group by p.user_id)
+       select user_id, array_agg(distinct day::text order by day::text desc) as days from (
+         select p.user_id, m.day from fc.moment_people me
+         join fc.moments m on m.id = me.moment_id
+         join fc.moment_people p on p.moment_id = m.id and p.user_id <> me.user_id and p.confirmed_at is not null
+         where me.user_id = $1 and me.confirmed_at is not null
+         union all select case when a = $1 then b else a end, day from fc.photo_days where $1 in (a, b)) d
+       group by user_id)
      select ${PERSON}, coalesce(t.days, '{}') as days,
        exists (select 1 from fc.notifications n where n.type = 'wave' and n.actor_id = $1 and n.user_id = u.id and n.created_at > now() - interval '20 hours') as waved
      from fc.users u left join together t on t.user_id = u.id

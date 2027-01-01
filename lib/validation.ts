@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COLORS, EMOJI, MAX_FACES, MAX_LINKS, VISIBILITIES } from './constants';
+import { COLORS, EMOJI, MAX_FACES, MAX_LINKS, MAX_PHOTO_FACES, VISIBILITIES } from './constants';
 import { DIMENSIONS } from './face-match';
 import { normaliseLink } from './platforms';
 
@@ -77,7 +77,27 @@ export const circle = z.object({
   emoji: z.enum(EMOJI as [string, ...string[]]),
   color: z.enum(COLORS),
   ends_at: z.iso.datetime().nullable(),
+  photos_people: z.enum(['people', 'everyone']).default('people'),
+  photos_unknown: z.enum(['ask', 'people']).default('ask'),
+  photos_empty: z.enum(['everyone', 'me']).default('everyone'),
 });
+
+const share = z.number().min(0).max(1);
+/** The camera's own clock, as it wrote it. A date that can't be right is treated as no date. */
+const takenAt = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/).nullable().catch(null)
+  .transform((t) => (t && Date.parse(`${t}Z`) > Date.UTC(2000, 0) && Date.parse(`${t}Z`) < Date.now() + 38 * 3_600_000 ? t : null));
+export const photo = z.object({
+  circle_id: z.uuid(),
+  hash: z.string().regex(/^[0-9a-f]{64}$/),
+  taken_at: takenAt,
+  width: z.int().min(1).max(50_000),
+  height: z.int().min(1).max(50_000),
+  quality: share,
+  look: z.string().regex(/^[0-9a-f]{16}$/),
+  /** `size` is the face's width as a share of the picture's. `numbers` is null when it couldn't be read. */
+  faces: z.array(z.object({ numbers: face.nullable(), size: share, score: share })).max(MAX_PHOTO_FACES),
+});
+export const audience = z.object({ ids: z.array(z.uuid()).min(1).max(500), audience: z.enum(['people', 'everyone', 'me']) });
 export const note = z.object({ body: text('Your note', 1000) });
 
 /** Only paths on this site, so ?next= cannot send people elsewhere. */

@@ -2,14 +2,17 @@ import type { NextConfig } from 'next';
 
 const dev = process.env.NODE_ENV !== 'production';
 
+// Photos go straight between the browser and the bucket, so the page has to be allowed to talk to it.
+const bucket = process.env.S3_ENDPOINT ? ` ${new URL(process.env.S3_ENDPOINT).origin}` : '';
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${bucket}`,
   "media-src 'self' blob:",
   "font-src 'self'",
-  `connect-src 'self' blob: data:${dev ? ' ws:' : ''}`,
+  `connect-src 'self' blob: data:${bucket}${dev ? ' ws:' : ''}`,
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

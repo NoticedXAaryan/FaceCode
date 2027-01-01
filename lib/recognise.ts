@@ -4,6 +4,34 @@ import { q } from './db';
 import { identify } from './face-match';
 import { NOT_BLOCKED, PERSON, type CircleRef, type Person } from './people';
 
+/**
+ * People whose photos can find them in this circle: recognition on, a face saved, not blocked.
+ * Empty unless the person adding the photo is one of them, so it always works both ways.
+ */
+export async function findable(userId: string, circleId: string): Promise<{ id: string; templates: Float32Array[] }[]> {
+  const rows = await q<{ id: string; data: Uint8Array }>(
+    `select m.user_id as id, f.data from fc.members m
+     join fc.faces f on f.user_id = m.user_id
+     join fc.circles c on c.id = m.circle_id and (c.ends_at is null or c.ends_at > now())
+     where m.circle_id = $2 and m.recognisable and (m.user_id = $1 or ${NOT_BLOCKED('$1', 'm.user_id')})
+       and exists (select 1 from fc.members me join fc.faces mine using (user_id) where me.circle_id = $2 and me.user_id = $1 and me.recognisable)`,
+    [userId, circleId],
+  );
+  return rows.flatMap((r) => {
+    const templates = unseal(r.id, r.data);
+    return templates ? [{ id: r.id, templates }] : [];
+  });
+}
+/** One unreadable row must not stop everyone else's. */
+function unseal(id: string, data: Uint8Array): Float32Array[] | null {
+  try {
+    return openTemplates(id, data);
+  } catch (error) {
+    console.error(`Face of ${id} skipped:`, error);
+    return null;
+  }
+}
+
 export type Recognised = Person & { circles: CircleRef[] };
 /** `you` is set when the face is the scanner's own. */
 export type Result = { you: boolean; people: Recognised[] };
@@ -28,12 +56,8 @@ export async function recognise(scannerId: string, faces: number[][], { tell = t
   );
   const own = await q<{ id: string; data: Uint8Array }>('select user_id as id, data from fc.faces where user_id = $1', [scannerId]);
   const people = [...own, ...candidates].flatMap((c) => {
-    try {
-      return [{ id: c.id, templates: openTemplates(c.id, c.data) }];
-    } catch (error) {
-      console.error(`Face of ${c.id} skipped:`, error); // One bad row must not stop everyone else's scans.
-      return [];
-    }
+    const templates = unseal(c.id, c.data);
+    return templates ? [{ id: c.id, templates }] : [];
   });
   const byId = new Map(candidates.map(({ data: _, ...person }) => [person.id, person]));
   const results = faces.map((face): Result => {

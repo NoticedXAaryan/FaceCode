@@ -1,0 +1,45 @@
+# Brand
+
+**The idea:** a name tag that sticks to the person. "Hello, I'm" is the product, the logo and the main animation.
+
+## Name and logo
+
+FaceCode, one word, capital F and C. The mark is a face made of the corner squares of a QR code: a face, and a code. Source: `app/icon.svg` and `components/logo.tsx`. Keep it on yellow. Don't redraw it in other colours.
+
+## Colour
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Sun | `#ffd21f` | The brand. Hero areas, the scan button, primary buttons in dark mode |
+| Coal | `#15171c` | Text, primary buttons, dark sections |
+| Tomato, Rose, Violet, Cobalt, Teal, Leaf | `#ff6a4a` `#ff9ac1` `#6b4ce6` `#2a55f5` `#2cc4b2` `#6fd07a` | Belong to people and circles |
+
+A colour means someone or somewhere, not decoration: each person and circle picks one and keeps it everywhere. Use the `tone-*` and `toned` classes, which also pick readable text. The background is a cool grey so the colours carry the page.
+
+## Type
+
+- **Gabarito** for names, headings and buttons. Extra bold, tight, large.
+- **Instrument Sans** for everything you read.
+
+Both are bundled with the app. Nothing loads from Google.
+
+## Motion
+
+- **Slap** (0.38s): a tag lands slightly crooked, then settles. Only for name tags and results.
+- **Rise** (0.28s): screens and cards arriving.
+- On the website, people blink, look around and follow the pointer, and sections settle in as you scroll.
+
+Everything stops for people who ask their device for less motion.
+
+## The cast
+
+Nine people in `components/buddy.tsx`: Maya, Ben, Noor, Leo, Yuki, Sam, Inés, Otis and Freya. Flat shapes, ink features, the logo's eyes and smile. Use them wherever a stock photo would go, and never use photos of real people as decoration. Give a name tag a different colour from the shirt behind it.
+
+## Voice
+
+Friendly and plain, like someone good at introductions. Short sentences. Say what happens to people's data in the words you'd use to their face. Never make recognition sound like surveillance: no "targets", "subjects" or "identify anyone".
+
+## References
+
+- [Koto's identity for Yubo](https://www.creativeboom.com/work/kotos-positive-and-energetic-identity-for-yubo-a-video-live-streaming-app-for-teens/): flat, loud colour and playful faces for a social app
+- [Hex's Candids](https://www.hex.inc/work/candids): stickers and people as the whole visual language

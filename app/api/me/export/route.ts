@@ -1,10 +1,11 @@
 import { q } from '@/lib/db';
+import { getMoments } from '@/lib/moments';
 import { rateLimit, userRoute } from '@/lib/http';
 
 export const GET = userRoute(async ({ user }) => {
   await rateLimit(`export:${user.id}`, 10, 3600);
   const all = <T,>(text: string) => q<T>(text, [user.id]);
-  const [links, circles, connections, notes, recognised, recognisedBy, blocked, face] = await Promise.all([
+  const [links, circles, connections, notes, recognised, recognisedBy, blocked, face, moments] = await Promise.all([
     all('select platform, value, visibility from fc.links where user_id = $1 order by position'),
     all('select c.name, m.role, m.recognisable, m.joined_at from fc.members m join fc.circles c on c.id = m.circle_id where m.user_id = $1'),
     all(`select u.username, u.name, c.created_at, c.accepted_at from fc.connections c
@@ -15,6 +16,7 @@ export const GET = userRoute(async ({ user }) => {
     all('select u.username, r.last_at from fc.recognitions r join fc.users u on u.id = r.scanner_id where r.subject_id = $1'),
     all('select u.username, b.created_at from fc.blocks b join fc.users u on u.id = b.blocked_id where b.blocker_id = $1'),
     all<{ consented_at: Date }>('select consented_at from fc.faces where user_id = $1'),
+    getMoments(user.id, { limit: 100_000 }),
   ]);
   const { id: _id, avatar_id, has_face: _face, ...account } = user;
   const body = {
@@ -22,6 +24,7 @@ export const GET = userRoute(async ({ user }) => {
     account: { ...account, photo: avatar_id ? `/api/avatars/${avatar_id}` : null },
     face: face[0] ? { enrolled: true, consented_at: face[0].consented_at } : { enrolled: false },
     links, circles, connections, notes,
+    moments: moments.map((m) => ({ day: m.day, caption: m.caption, circle: m.circle, with: m.people.map((p) => p.name) })),
     people_you_recognised: recognised,
     people_who_recognised_you: recognisedBy,
     blocked,

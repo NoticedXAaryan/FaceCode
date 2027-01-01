@@ -1,21 +1,25 @@
-![FaceCode: never blank on a name again](docs/images/website.png)
+![FaceCode: you had to be there](docs/images/website.png)
 
 # FaceCode
 
-Point your camera at someone from your club, class or team and see their name. It only works between people who joined the same **circle** and both agreed to it. It can't identify strangers.
+The social app that only works in person. Take one selfie with your friends, name tags land on everyone in it, and that day counts for all of them. Over time it shows who you really spend your time with, and who you haven't seen in far too long.
+
+No feed, no followers, no posting. The picture stays on your phone. Names only appear between people who joined the same **circle** and both agreed to it, so it can't identify strangers.
 
 It's a web app that installs to the home screen on iPhone and Android. There's no app store step.
 
-![Circles, a card, the name quiz and an invite code](docs/images/app.png)
+![Home, a circle, a friend's card and the name quiz](docs/images/app.png)
 
 ## What it does
 
 - **Circles.** Start one, share the link or QR code, set an end date if it's a one-off.
-- **Scanner.** Name tags stick to the people you recognise. It reads FaceCode QR codes too, for people who'd rather not use their face.
+- **Selfies.** One picture, and the day counts for everyone in it. Anyone without a face saved can be added by hand, and it counts once they say they were there.
+- **Days together.** Your week at a glance, how many days you've had with each friend, and how many weeks in a row a circle has met.
+- **Waves.** A nudge for someone you haven't seen in a while. One a day, no messages.
+- **Who's that?** Point the camera at a new group and see their names. It reads FaceCode QR codes too.
 - **Cards.** A name tag with your links. Each link is visible to anyone, your circles, or only your connections.
 - **Name quiz.** Learn the faces in a circle before you meet them.
-- **People.** Connections, private notes, and who you met recently.
-- **Activity.** You're told when someone recognises you.
+- **People and activity.** Connections, private notes, and a record of every time someone recognises you.
 
 ## Run it
 

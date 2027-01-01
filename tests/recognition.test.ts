@@ -12,7 +12,7 @@ let circle: Awaited<ReturnType<typeof newCircle>>;
 const see = async (who: Actor, ...seeds: number[]) => {
   as(who);
   const r = await call(scan, 'POST', { body: { faces: seeds.map((s) => face(s, 0.02)) } });
-  return r.status === 200 ? r.data.results.map((m: { username: string }[]) => m.map((p) => p.username)) : r.status;
+  return r.status === 200 ? r.data.results.map((m: { you: boolean; people: { username: string }[] }) => (m.you ? ['you'] : m.people.map((p) => p.username))) : r.status;
 };
 const recognisable = async (who: Actor, value: boolean, circleId = circle.id) => {
   as(who);
@@ -33,6 +33,11 @@ describe('who can be recognised', () => {
   it('names people in a shared circle, several at once', async () => {
     expect(await see(ana, 2)).toEqual([['ben']]);
     expect(await see(ana, 4, 2)).toEqual([[], ['ben']]);
+  });
+
+  it('knows your own face without telling anyone', async () => {
+    expect(await see(ana, 1, 2)).toEqual([['you'], ['ben']]);
+    expect(await q('select 1 from fc.recognitions where subject_id = $1 and scanner_id = $1', [ana.id])).toHaveLength(0);
   });
 
   it('never identifies someone outside your circles', async () => {

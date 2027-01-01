@@ -1,30 +1,40 @@
 import { Peek } from '@/components/buddy';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
-import { Avatar, ButtonLink, Empty, PageTitle } from '@/components/ui';
+import { Avatar, ButtonLink, Empty } from '@/components/ui';
 import { requireUser } from '@/lib/auth';
+import { MomentList } from '@/components/moments/list';
+import { Awhile, Run, Week } from '@/components/moments/together';
+import { getCircleDays, getFriends, getMoments } from '@/lib/moments';
 import { getMyCircles } from '@/lib/circles';
 import { ending } from '@/lib/time';
 
-export const metadata = { title: 'Circles' };
+export const metadata = { title: 'Home' };
 
 export default async function Page() {
   const user = await requireUser('/circles');
-  const circles = await getMyCircles(user.id);
+  const [circles, friends, moments] = await Promise.all([getMyCircles(user.id), getFriends(user.id), getMoments(user.id, { limit: 4 })]);
+  const days = new Map(await Promise.all(circles.map(async (c) => [c.id, await getCircleDays(c.id)] as const)));
   return (
-    <>
-      <PageTitle action={circles.length > 0 && <ButtonLink href="/circles/new" size="sm"><Plus className="size-5" /> New circle</ButtonLink>}>Circles</PageTitle>
+    <div className="grid gap-7">
+      <h1 className="text-4xl font-extrabold tracking-tight">Hi {user.name.split(' ')[0]}</h1>
+      {moments.some((m) => !m.confirmed) && <MomentList moments={moments.filter((m) => !m.confirmed)} />}
+      {friends.length > 0 && <Week friends={friends} />}
       {!user.has_face && circles.length > 0 && (
-        <Link href="/me/face" className="tone-sun toned mb-4 flex items-center justify-between gap-4 rounded-3xl p-5">
-          <span><strong className="block font-display text-lg">Add your face</strong>So people here can recognise you, and you can recognise them.</span>
-          <span className="rounded-full bg-coal px-4 py-2.5 font-display font-bold text-white">Add</span>
+        <Link href="/me/face" className="flex items-center justify-between gap-4 rounded-3xl bg-card p-5">
+          <span><strong className="block font-display text-lg">Add your face</strong>Then selfies tag you and your friends by themselves.</span>
+          <span className="rounded-full bg-action px-4 py-2.5 font-display font-bold text-on-action">Add</span>
         </Link>
       )}
       {circles.length === 0 ? (
         <Empty tone="violet" art={<Peek who={['maya', 'otis', 'sam']} />} title="Start your first circle" action={<ButtonLink href="/circles/new">Create a circle</ButtonLink>}>
-          A circle is any group that wants to know each other’s names: a class, a club, a new team, a party. Got an invite? Open the link or scan its code.
+          Your flatmates, your five-a-side, the friends you never see enough. Invite them, then take a selfie whenever you’re together. Got an invite? Open the link or scan its code.
         </Empty>
       ) : (
+        <>
+        <Awhile friends={friends} />
+        <section>
+        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">Circles</h2><ButtonLink href="/circles/new" size="sm" variant="soft"><Plus className="size-5" /> New circle</ButtonLink></div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {circles.map((c) => {
             const when = ending(c.ends_at, c.ended);
@@ -37,14 +47,22 @@ export default async function Page() {
                   </span>
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold">
                     <span className="flex -space-x-2.5">{c.faces.map((f, i) => <Avatar key={i} person={f} className="size-9 text-xs outline-2 outline-[var(--tone)]" />)}</span>
-                    <span className="text-right">{c.members === 1 ? 'Just you' : `${c.members} people`}{when && <span className="block opacity-80">{when}</span>}</span>
+                    <span className="text-right">{c.members === 1 ? 'Just you' : `${c.members} people`}{when ? <span className="block opacity-80">{when}</span> : <Run days={days.get(c.id) ?? []} />}</span>
                   </span>
                 </Link>
               </li>
             );
           })}
         </ul>
+        </section>
+        {moments.some((m) => m.confirmed) && (
+          <section>
+            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">Lately</h2><ButtonLink href="/moments" size="sm" variant="soft">All moments</ButtonLink></div>
+            <MomentList moments={moments.filter((m) => m.confirmed).slice(0, 3)} />
+          </section>
+        )}
+        </>
       )}
-    </>
+    </div>
   );
 }

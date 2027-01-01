@@ -23,7 +23,13 @@ test('the website: demos work and lead to sign-up', async ({ page }) => {
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => void (m.type() === 'error' && problems.push(m.text())));
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Never blank on a name again.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You had to be there.');
+
+  // A selfie tags everyone in the circle, and each one is another day.
+  const shutter = page.getByRole('button', { name: 'Take the selfie' });
+  await expect(shutter.getByText('Ben', { exact: true })).toBeVisible();
+  await shutter.click();
+  await expect(shutter.getByText('Day 15 together')).toBeVisible();
 
   // Any one rule being false is enough for no match. Labels are clicked, not the
   // hidden inputs, so each click waits for the page to stop scrolling.
@@ -38,6 +44,8 @@ test('the website: demos work and lead to sign-up', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Maya', exact: true }).click();
   await expect(page.getByText('This is Inés.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Inés' }).click();
+  await expect(page.getByText(/^\d+ days with Inés$/)).toBeVisible();
   await page.getByText('How accurate is it?').click();
   await expect(page.getByText('Good, not perfect.')).toBeVisible();
   await page.getByLabel('Hello, I’m').fill('Priya');
@@ -76,7 +84,7 @@ test('QR codes can be read, and scanning one opens the invite', async ({ browser
   await signUp(guest, 'Gus Guest');
   await guest.getByRole('button', skipFace).click();
   await guest.waitForURL(/circles/);
-  await guest.goto('/scan');
+  await guest.goto('/scan?mode=names');
   await guest.waitForURL(new RegExp(invite));
   await expect(guest.getByText('Quinn Reed invited you to')).toBeVisible();
   await withCamera.close();

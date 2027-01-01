@@ -4,27 +4,24 @@ import type { ReactNode } from 'react';
 import { Buddy, type BuddyName } from '@/components/buddy';
 import { SiteFooter, SiteHeader } from '@/components/site/chrome';
 import { Crowd } from '@/components/site/crowd';
-import { QuizDemo, RulesDemo, TagMaker } from '@/components/site/demos';
+import { DaysDemo, QuizDemo, RulesDemo, TagMaker } from '@/components/site/demos';
 import { buttonClass } from '@/components/ui';
 import { currentUser } from '@/lib/auth';
 import type { Color } from '@/lib/constants';
 
 const GROUPS: [string, string, Color][] = [
-  ['🎓', 'First week of uni', 'violet'], ['💼', 'New job, 40 new people', 'cobalt'], ['🧗', 'Climbing club', 'tomato'], ['💍', 'Both sides of the wedding', 'rose'], ['🎤', 'Conference hallway', 'teal'], ['🏘️', 'The whole street', 'leaf'],
-  ['⚽', 'Sunday league', 'leaf'], ['🎭', 'Cast and crew', 'tomato'], ['👶', 'Parents at the gate', 'sun'], ['🙏', 'Volunteers', 'teal'], ['🎮', 'Finally meeting your guild', 'violet'], ['✈️', 'Group trip', 'rose'],
+  ['🏡', 'Flatmates', 'violet'], ['⚽', 'Sunday league', 'cobalt'], ['💬', 'The group chat that never meets', 'tomato'], ['🎒', 'Friends since school', 'rose'], ['🧗', 'Climbing partners', 'teal'], ['🧳', 'New in town', 'leaf'],
+  ['📚', 'Book club', 'leaf'], ['🎸', 'Band practice', 'tomato'], ['🎲', 'Board game night', 'sun'], ['✈️', 'Long-distance best friends', 'teal'], ['👵', 'Cousins', 'violet'], ['🍕', 'Friday regulars', 'rose'],
 ];
 
 const QUESTIONS: [string, ReactNode][] = [
-  ['Can someone use this to find out who I am on the street?', 'No. A face is only compared with people who share a circle with whoever is scanning, and only if both of them have switched recognition on there. Anyone else gets “No match”, whether you use FaceCode or not.'],
-  ['Where does my photo go when I scan my face?', 'Nowhere. Your phone turns what the camera sees into 128 numbers and throws the picture away. We store those numbers encrypted. If you choose to put a photo on your card, that one is uploaded, like any profile picture.'],
-  ['Will I know when someone recognises me?', 'Yes. It appears in your Activity with their name and the circle it happened in.'],
-  ['What if I don’t want my face in it at all?', 'Skip that step. You can still join circles, show your QR code and learn people’s names. You just can’t use the camera to recognise others, because it has to work both ways.'],
-  ['How accurate is it?', 'Good, not perfect. Dim light, sunglasses and close relatives can trip it up. When two people are too close to call, it shows you both names and lets you decide.'],
-  ['How do I delete everything?', 'Settings, then Delete account. Your card, face, photo, notes and connections are erased from the database straight away. You can also delete only your face and keep the rest.'],
+  ['Where does the selfie go?', 'Nowhere. Your phone works out who’s in it, puts the name tags on and keeps the picture. We store who was there and the day, never the photo. Share it yourself if you like it.'],
+  ['Who can see who I was with?', 'Only the people who were there. Others in your circle can see that the circle met that week, not who came or what you did.'],
+  ['Can someone use this to find out who I am on the street?', 'No. A face is only compared with people who share a circle with whoever is holding the camera, and only if both of them have switched recognition on there. Everyone else gets no name, whether they use FaceCode or not.'],
+  ['What if I don’t want my face in it at all?', 'Skip that step. Friends can add you to a selfie by hand, and it counts once you say you were there.'],
+  ['How accurate is it?', 'Good, not perfect. Dim light, sunglasses and close relatives can trip it up. You check who’s tagged before anything counts, and anyone can take themselves out later.'],
+  ['How do I delete everything?', 'Settings, then Delete account. Your card, face, photo, notes, moments and connections are erased from the database straight away. You can also delete only your face and keep the rest.'],
 ];
-
-/** Drawn clockwise from the top, so the progress line starts there. */
-const OVAL = 'M50 8c26 0 42 24 42 54s-16 54-42 54S8 92 8 62 24 8 50 8z';
 
 const Step = ({ n, title, children, art, tone }: { n: number; title: string; children: ReactNode; art: ReactNode; tone: Color }) => (
   <li className="reveal flex flex-col overflow-hidden rounded-[2.5rem] bg-card">
@@ -55,12 +52,12 @@ export default async function Home() {
       <div className="tone-sun toned flex h-svh max-h-[70rem] min-h-[42rem] flex-col overflow-hidden">
         <SiteHeader signedIn={!!user} />
         <div className="mx-auto grid w-full max-w-7xl items-end gap-x-12 gap-y-6 px-5 pt-4 sm:px-8 sm:pt-6 lg:grid-cols-[1.75fr_1fr]">
-          <h1 className="animate-rise text-[clamp(4.1rem,min(10.500vw,17.500svh),9.500rem)] font-extrabold leading-[0.86] tracking-[-0.045em]">Never blank on a name again.</h1>
+          <h1 className="animate-rise text-[clamp(4.1rem,min(10.500vw,17.500svh),9.500rem)] font-extrabold leading-[0.86] tracking-[-0.045em]">You had to be there.</h1>
           <div className="animate-rise lg:pb-4" style={{ animationDelay: '0.1s' }}>
-            <p className="max-w-md text-pretty text-lg font-medium leading-snug sm:text-xl">Point your camera at someone from your club, class or team and their name appears. Only in circles you’ve both joined.</p>
+            <p className="max-w-md text-pretty text-lg font-medium leading-snug sm:text-xl">The social app that only works in person. Take one selfie with your friends, and the day counts for everyone in it.</p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <Link href={user ? '/circles' : '/signup'} className={buttonClass({}, 'h-14 !bg-coal px-7 text-lg !text-white')}>{user ? 'Open FaceCode' : 'Start a circle'} <ArrowRight className="size-5" /></Link>
-              <a href="#privacy" className={buttonClass({ variant: 'ghost' }, 'h-14 !text-coal hover:!bg-black/8')}>Is that creepy?</a>
+              <a href="#privacy" className={buttonClass({ variant: 'ghost' }, 'h-14 !text-coal hover:!bg-black/8')}>Is it private?</a>
             </div>
           </div>
         </div>
@@ -69,61 +66,83 @@ export default async function Home() {
 
       <main>
         <section id="how" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <h2 className="reveal max-w-3xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">Names, sorted before the second hello.</h2>
+          <h2 className="reveal max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">One selfie. It counts for everyone in it.</h2>
           <ol className="mt-12 grid gap-5 lg:grid-cols-3">
-            <Step n={1} tone="violet" title="Start a circle" art={
+            <Step n={1} tone="violet" title="Get your people in" art={
               <div className="absolute inset-x-8 top-10 rotate-[-4deg] rounded-3xl bg-white p-5 text-coal shadow-2xl">
-                <p className="flex items-start justify-between font-display text-3xl font-extrabold leading-none">Climbing club <span aria-hidden="true">🧗</span></p>
+                <p className="flex items-start justify-between font-display text-3xl font-extrabold leading-none">Flat 4B <span aria-hidden="true">🏡</span></p>
                 <div className="mt-7 flex -space-x-4">
                   {FACES.map(([who, tone], i) => <span key={who} className={`tone-${tone} toned block size-20 overflow-hidden rounded-full ring-4 ring-white`} style={{ animation: `float ${3 + i * 0.4}s ease-in-out ${i * -0.7}s infinite` }}><Buddy look={who} className="mt-1.5 w-full" /></span>)}
                 </div>
               </div>
-            }>Give it a name, then share the link or hold up the QR code. Set an end date if it’s a one-off.</Step>
-            <Step n={2} tone="leaf" title="Add your face, once" art={
-              <div className="absolute inset-0 grid place-items-end justify-center">
-                <Buddy look="sam" turn className="w-60" />
-                <svg viewBox="0 0 100 124" className="absolute left-1/2 top-3 w-52 -translate-x-1/2" aria-hidden="true">
-                  <path d={OVAL} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="4" />
-                  <path d={OVAL} fill="none" stroke="#15171c" strokeWidth="5" strokeLinecap="round" pathLength="1" strokeDasharray="1 1" className="ring" />
-                </svg>
+            }>Start a circle for your flat, your team or your oldest friends. Send the link, or hold up the code.</Step>
+            <Step n={2} tone="leaf" title="Take one selfie" art={
+              <div className="absolute inset-x-0 top-7 mx-auto w-72 rotate-3 rounded-[1.75rem] bg-sun p-3 text-coal shadow-2xl">
+                <p className="pb-2 pt-1 text-center font-display text-xl font-extrabold">You had to be there</p>
+                <div className="relative flex h-56 justify-center overflow-hidden rounded-2xl bg-[#bfe3ff] pt-8">
+                  {([['leo', 'Leo', 'leaf'], ['maya', 'Maya', 'tomato'], ['yuki', 'Yuki', 'teal']] as const).map(([who, name, tone], i) => (
+                    <span key={who} className={`relative w-36 shrink-0 ${i === 1 ? 'z-1 -mx-14' : 'mt-3'}`}>
+                      <Buddy look={who} className="w-full" />
+                      <span className={`tone-${tone} toned motion-reduce:!animate-none absolute left-1/2 top-[6.4rem] -translate-x-1/2 rounded-xl p-[3px] text-center shadow-lg`} style={{ animation: `pop 5s ${i * 0.25}s infinite both` }}><span className="block rounded-[0.6rem] bg-white px-3 py-0.5 font-display text-lg font-extrabold text-coal">{name}</span></span>
+                    </span>
+                  ))}
+                </div>
               </div>
-            }>Look ahead, turn left, turn right. It takes ten seconds and the picture never leaves your phone.</Step>
-            <Step n={3} tone="rose" title="Point and say hi" art={
-              <div className="absolute inset-x-0 top-8 mx-auto h-[26rem] w-56 overflow-hidden rounded-[2.5rem] border-[9px] border-coal bg-[#ffe3ec]">
-                <Buddy look="leo" className="absolute left-1/2 top-5 w-48 -translate-x-1/2" />
-                <div className="tone-leaf toned absolute left-1/2 top-[11.2rem] -translate-x-1/2 rounded-2xl p-1 text-center shadow-xl" style={{ animation: 'pop 4s infinite' }}><p className="px-3 pb-0.5 text-xs font-bold">Hello, I’m</p><p className="rounded-xl bg-white px-6 py-1 font-display text-2xl font-extrabold text-coal">Leo</p></div>
+            }>Name tags land on everyone by themselves. You keep the picture. We only count the day.</Step>
+            <Step n={3} tone="rose" title="Watch it add up" art={
+              <div className="absolute inset-x-8 top-9 rotate-[3deg] rounded-3xl bg-white p-5 text-coal shadow-2xl">
+                <div className="flex items-center gap-4"><span className="tone-teal toned block size-20 shrink-0 overflow-hidden rounded-full"><Buddy look="ben" className="mt-1.5 w-full" /></span><p className="font-display text-3xl font-extrabold leading-none">Your 14th day with Ben</p></div>
+                <div className="mt-5 flex gap-1.5">{[1, 0, 1, 1, 0, 1, 1, 1].map((on, i) => <span key={i} className={`h-9 flex-1 rounded-lg ${on ? 'bg-sun' : 'bg-black/8'}`} />)}</div>
+                <p className="mt-2 text-sm font-semibold text-coal/60">3 weeks in a row</p>
               </div>
-            }>Their name tag sticks to them. Tap it for their card, their links and the note you left last time.</Step>
+            }>See who you really spend your time with, and who you haven’t seen in far too long.</Step>
           </ol>
+        </section>
+
+        <section className="overflow-hidden pb-24 sm:pb-36">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <ul aria-label="What FaceCode doesn’t have" className="flex flex-wrap gap-x-8 gap-y-1 font-display text-6xl font-extrabold tracking-tight text-muted/45 sm:text-8xl lg:text-9xl">{['Feed', 'Followers', 'Likes', 'Stories', 'Ads'].map((w) => <li key={w} className="struck relative">{w}</li>)}</ul>
+            <p className="reveal mt-8 max-w-4xl text-balance font-display text-4xl font-extrabold leading-none tracking-tight sm:text-6xl">Nothing happens here until you’re in the same room.</p>
+          </div>
+        </section>
+
+        <section className="tone-cobalt toned overflow-hidden">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-2">
+            <div className="reveal">
+              <h2 className="text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">Other apps show you everyone’s life. This one shows you yours.</h2>
+              <p className="mt-5 max-w-md text-pretty text-lg opacity-90 sm:text-xl">Every day you’ve spent with someone, in one place. When it’s been too long, wave. They’ll know what it means.</p>
+            </div>
+            <DaysDemo />
+          </div>
         </section>
 
         <section id="privacy" className="bg-coal py-24 text-white sm:py-32">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <h2 className="reveal max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">It can’t find strangers. <span className="text-sun">On purpose.</span></h2>
-            <p className="reveal mt-6 max-w-2xl text-pretty text-lg text-white/75 sm:text-xl">Face recognition is creepy when it’s done to you. So FaceCode only works between people who’ve all said yes, and our server enforces it, not a setting buried in the app.</p>
+            <p className="reveal mt-6 max-w-2xl text-pretty text-lg text-white/75 sm:text-xl">Face recognition is creepy when it’s done to you. So name tags only land on people who’ve all said yes, and our server enforces it, not a setting buried in the app.</p>
             <div className="reveal mt-12"><RulesDemo /></div>
             <dl className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                ['Your picture stays put', 'Your phone does the face-reading. Only an encrypted set of numbers is stored.'],
-                ['You’re always told', 'When someone recognises you, their name shows up in your Activity.'],
-                ['It works both ways', 'Nobody can scan a circle without being scannable there too.'],
-                ['Delete means delete', 'Remove your face or your account and it’s erased straight away.'],
+                ['The picture stays with you', 'Your phone does the face-reading. The photo never reaches us.'],
+                ['Only who was there knows', 'Nobody else can see who you were with. Not even your circle.'],
+                ['It works both ways', 'Nobody can recognise a circle without being recognisable there too.'],
+                ['Delete means delete', 'Remove a moment, your face or your account and it’s erased straight away.'],
               ].map(([t, d]) => <div key={t} className="reveal border-t-2 border-sun pt-4"><dt className="font-display text-xl font-bold">{t}</dt><dd className="mt-1.5 text-pretty text-white/70">{d}</dd></div>)}
             </dl>
           </div>
         </section>
 
         <section className="overflow-hidden py-24 sm:py-32">
-          <h2 className="reveal mx-auto mb-10 max-w-7xl px-5 text-5xl font-extrabold leading-[0.95] tracking-tight sm:px-8 sm:text-7xl">Anywhere people nearly know each other.</h2>
+          <h2 className="reveal mx-auto mb-10 max-w-7xl px-5 text-5xl font-extrabold leading-[0.95] tracking-tight sm:px-8 sm:text-7xl">For anyone you’d rather see than scroll past.</h2>
           <Drift groups={GROUPS.slice(0, 6)} />
           <Drift groups={GROUPS.slice(6)} reverse />
         </section>
 
-        <section className="tone-cobalt toned overflow-hidden">
+        <section className="tone-violet toned overflow-hidden">
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-2">
-            <div className="reveal">
-              <h2 className="text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">Or learn everyone on the bus there.</h2>
-              <p className="mt-5 max-w-md text-pretty text-lg opacity-90 sm:text-xl">Every circle comes with a quick quiz of the faces in it. The ones you miss come round again until they stick.</p>
+            <div className="reveal lg:order-last">
+              <h2 className="text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">New group? Know everyone by the second hello.</h2>
+              <p className="mt-5 max-w-md text-pretty text-lg opacity-90 sm:text-xl">Play a quick quiz of the faces in your circle on the way there. Still blank on a name? Switch the camera to “Who’s that?”</p>
             </div>
             <QuizDemo />
           </div>

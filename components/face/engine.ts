@@ -15,7 +15,8 @@ export type Seen = {
   /** 128 numbers describing the face. Not a photo, and not reversible into one. */
   describe: () => Promise<number[]>;
 };
-export type Engine = { see: (frame: HTMLCanvasElement) => Promise<Seen[]> };
+/** `carefully` takes longer and finds smaller faces: for a photo, not for live video. */
+export type Engine = { see: (frame: HTMLCanvasElement, carefully?: boolean) => Promise<Seen[]> };
 
 let loading: Promise<Engine> | null = null;
 
@@ -40,9 +41,10 @@ async function start(): Promise<Engine> {
   ]);
 
   const options = new fa.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 });
+  const careful = new fa.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.4 });
   const engine: Engine = {
-    async see(frame) {
-      const found = await fa.detectAllFaces(frame, options).withFaceLandmarks();
+    async see(frame, carefully) {
+      const found = await fa.detectAllFaces(frame, carefully ? careful : options).withFaceLandmarks();
       return found.map((face) => {
         const points = face.landmarks.positions;
         const left = points[0]!.x;

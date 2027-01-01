@@ -89,7 +89,7 @@
 @utility animate-fade { animation: fade 0.2s both; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* The cast */
@@ -99,13 +99,17 @@
 .buddy-turn { animation: turn 5s ease-in-out infinite; }
 
 /* The website */
+@keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes cheese { 30% { transform: scale(1.03, 0.96); } 60% { transform: scale(0.985, 1.03); } 100% { transform: none; } }
 html { scroll-behavior: smooth; }
-@keyframes ring { 0%, 8% { stroke-dashoffset: 1; } 80%, 100% { stroke-dashoffset: 0; } }
-.ring { animation: ring 5s ease-in-out infinite; }
+/* Crossed out as it scrolls into view; already crossed out where that isn't supported. */
+.struck::after { content: ''; position: absolute; left: -2%; right: -2%; top: 54%; height: 0.09em; border-radius: 1em; background: var(--color-tomato); rotate: -2deg; transform-origin: left; }
 @keyframes pop { 0%, 18% { opacity: 0; scale: 1.5; rotate: -9deg; } 26%, 92% { opacity: 1; scale: 1; rotate: 0deg; } 100% { opacity: 0; } }
 /* Sections settle in as they scroll into view. Without support they are simply there. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    .struck::after { animation: strike linear both; animation-timeline: view(); animation-range: cover 18% cover 38%; }
+    @keyframes strike { from { transform: scaleX(0); } }
     .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 5% entry 65%; }
     @keyframes reveal { from { opacity: 0; transform: translateY(56px); } }
   }

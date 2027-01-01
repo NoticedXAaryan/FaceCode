@@ -119,8 +119,8 @@ export function Enrol({ hasPhoto, onDone, onSkip }: { hasPhoto: boolean; onDone:
     return (
       <div className="grid gap-5">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Let your circles recognise you</h1>
-          <p className="mt-2 text-pretty text-muted">A 10-second scan means people in your circles can point their camera at you and see your name. You’ll be able to do the same.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">Get tagged in every selfie</h1>
+          <p className="mt-2 text-pretty text-muted">A 10-second scan lets selfies with your circles name everyone in them, including you.</p>
         </div>
         <ul className="grid gap-3 rounded-3xl bg-card p-5">
           {[

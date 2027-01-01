@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'FaceCode',
     short_name: 'FaceCode',
-    description: 'Names for the faces in your circles.',
+    description: 'The social app that only works in person.',
     id: '/circles',
     start_url: '/circles',
     display: 'standalone',
@@ -15,6 +15,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
       { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-    shortcuts: [{ name: 'Scan', url: '/scan' }, { name: 'My code', url: '/me' }],
+    shortcuts: [{ name: 'Selfie', url: '/scan' }, { name: 'My code', url: '/me' }],
   };
 }

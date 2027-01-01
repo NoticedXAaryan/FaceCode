@@ -15,4 +15,4 @@ export const MAX_MEMBERS = 500;
 export const MAX_CIRCLES = 50;
 export const MAX_LINKS = 15;
 /** Faces handled in one scan request. */
-export const MAX_FACES = 6;
+export const MAX_FACES = 12;

@@ -61,6 +61,16 @@ const face = z.array(z.number().min(-2).max(2)).length(DIMENSIONS);
 export const enrolment = z.object({ templates: z.array(face).min(2).max(6), consent: z.literal(true) });
 export const scan = z.object({ faces: z.array(face).min(1).max(MAX_FACES) });
 
+/** A day in the taker's own calendar: today, give or take the time zones. */
+const today = z.iso.date().refine((d) => Math.abs(Date.parse(`${d}T12:00:00Z`) - Date.now()) < 38 * 3_600_000, 'Check the date on your phone.');
+export const moment = z.object({
+  circle_id: z.uuid(),
+  faces: z.array(face).max(MAX_FACES),
+  people: z.array(z.uuid()).min(1, 'Add at least one other person.').max(30),
+  day: today,
+  caption: text('The caption', 80),
+});
+
 export const circle = z.object({
   name: text('The name', 60).min(2, 'Give your circle a name.'),
   description: text('The description', 200),

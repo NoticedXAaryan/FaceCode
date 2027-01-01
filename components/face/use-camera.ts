@@ -28,7 +28,7 @@ export function useCamera(on: boolean, facing: 'user' | 'environment') {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
         });
         if (stopped || !element) return stream.getTracks().forEach((t) => t.stop());
         element.srcObject = stream;

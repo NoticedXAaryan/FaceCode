@@ -20,6 +20,8 @@ export type Card = Person & {
   circles: CircleRef[];
   connection: ConnectionState;
   note: string;
+  /** Days you two were in a moment together. */
+  days: string[];
 };
 
 export const PERSON = 'u.id, u.username, u.name, u.headline, u.color, u.avatar_id';
@@ -38,7 +40,7 @@ export async function getCard(viewerId: string | null, username: string): Promis
   );
   if (!u) return null;
 
-  const [circles, [link], [block], [note], links] = await Promise.all([
+  const [circles, [link], [block], [note], links, days] = await Promise.all([
     q<CircleRef>(
       `select c.id, c.name, c.emoji from fc.members me
        join fc.members m on m.circle_id = me.circle_id and m.user_id = $2
@@ -54,6 +56,13 @@ export async function getCard(viewerId: string | null, username: string): Promis
     q(`select 1 where not ${NOT_BLOCKED('$1::uuid', '$2::uuid')}`, [viewerId, u.id]),
     q<{ body: string }>('select body from fc.notes where owner_id = $1 and subject_id = $2', [viewerId, u.id]),
     q<CardLink>('select platform, value, visibility from fc.links where user_id = $1 order by position', [u.id]),
+    q<{ day: string }>(
+      `select distinct m.day::text as day from fc.moments m
+       join fc.moment_people a on a.moment_id = m.id and a.user_id = $1 and a.confirmed_at is not null
+       join fc.moment_people b on b.moment_id = m.id and b.user_id = $2 and b.confirmed_at is not null
+       order by day desc`,
+      [viewerId, u.id],
+    ),
   ]);
   if (block) return null;
 
@@ -80,27 +89,34 @@ export async function getCard(viewerId: string | null, username: string): Promis
     circles: self ? [] : circles,
     connection,
     note: note?.body ?? '',
+    days: self ? [] : days.map((d) => d.day),
     links: links.filter((l) => allowed.includes(l.visibility)),
   };
 }
 
 export type Notification = {
   id: string;
-  type: 'recognised' | 'request' | 'accepted' | 'joined';
+  type: 'recognised' | 'request' | 'accepted' | 'joined' | 'moment' | 'added' | 'wave';
   created_at: Date;
   unread: boolean;
   circle: string | null;
   circle_id: string | null;
   pending: boolean;
+  moment_id: string | null;
+  day: string | null;
 } & Pick<Person, 'username' | 'name' | 'color' | 'avatar_id'>;
 
 export const getNotifications = (userId: string) =>
   q<Notification>(
     `select n.id, n.type, n.created_at, n.read_at is null as unread, c.name as circle, c.id as circle_id,
             u.username, u.name, u.color, u.avatar_id,
-            n.type = 'request' and exists (select 1 from fc.connections x
-              where x.requester_id = u.id and x.addressee_id = $1 and x.accepted_at is null) as pending
+            n.moment_id, m.day::text as day,
+            (n.type = 'request' and exists (select 1 from fc.connections x
+              where x.requester_id = u.id and x.addressee_id = $1 and x.accepted_at is null))
+            or (n.type = 'added' and exists (select 1 from fc.moment_people p
+              where p.moment_id = n.moment_id and p.user_id = $1 and p.confirmed_at is null)) as pending
      from fc.notifications n join fc.users u on u.id = n.actor_id left join fc.circles c on c.id = n.circle_id
+     left join fc.moments m on m.id = n.moment_id
      where n.user_id = $1 and u.username is not null and ${NOT_BLOCKED('$1', 'u.id')}
      order by n.created_at desc limit 100`,
     [userId],
@@ -115,13 +131,8 @@ export const unreadCount = async (userId: string) =>
     )
   )[0]!.n;
 
-export const notify = (userId: string, type: Notification['type'], actorId: string, circleId: string | null = null) =>
-  q('insert into fc.notifications (user_id, type, actor_id, circle_id) values ($1, $2, $3, $4)', [
-    userId,
-    type,
-    actorId,
-    circleId,
-  ]);
+export const notify = (userId: string, type: Notification['type'], actorId: string, circleId: string | null = null, momentId: string | null = null) =>
+  q('insert into fc.notifications (user_id, type, actor_id, circle_id, moment_id) values ($1, $2, $3, $4, $5)', [userId, type, actorId, circleId, momentId]);
 
 export type Connection = Person & { state: ConnectionState; note: string };
 export const getConnections = (userId: string) =>

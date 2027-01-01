@@ -1,12 +1,13 @@
 'use client';
 
+import { Camera } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Color } from '@/lib/constants';
 import { Buddy, type BuddyName } from '../buddy';
 
 type Guest = { who: BuddyName; name: string | null; color: Color; /** Percent from the left, and height as a share of the scene. */ x: number; size: number; back?: boolean };
 
-/** Freya is a stranger: she isn't in your circle, so she stays one. */
+/** Freya isn't in the circle, so the selfie leaves her alone. */
 const GUESTS: Guest[] = [
   { who: 'otis', name: 'Otis', color: 'tomato', x: 13, size: 0.74, back: true },
   { who: 'freya', name: null, color: 'sun', x: 39, size: 0.7, back: true },
@@ -16,92 +17,58 @@ const GUESTS: Guest[] = [
   { who: 'ben', name: 'Ben', color: 'cobalt', x: 51, size: 0.9 },
   { who: 'yuki', name: 'Yuki', color: 'teal', x: 76, size: 0.84 },
 ];
-const TOUR = [5, 4, 1, 6, 2, 0, 3];
-
-/** Move over the crowd and a viewfinder names each person, as the app does. Left alone, it wanders. */
+/** The whole product in one tap: flash, and everybody's name tag lands. */
 export function Crowd() {
-  const scene = useRef<HTMLDivElement>(null);
-  const [target, setTarget] = useState(5);
+  const scene = useRef<HTMLButtonElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  /** Turns to sit out after someone points at the crowd themselves. */
-  const pause = useRef(0);
+  /** How many selfies so far. */
+  const [shots, setShots] = useState(0);
 
   useEffect(() => {
     const observer = new ResizeObserver(([e]) => setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
     observer.observe(scene.current!);
-    let step = 0;
-    const timer = setInterval(() => {
-      if (pause.current > 0) return void pause.current--;
-      if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      step = (step + 1) % TOUR.length;
-      setTarget(TOUR[step]!);
-    }, 2300);
+    const first = setTimeout(() => setShots((n) => n || 1), 1500);
     return () => {
       observer.disconnect();
-      clearInterval(timer);
+      clearTimeout(first);
     };
   }, []);
 
   // On narrow screens the crowd is wider than the view, so people overlap like a real one.
-  const unit = Math.min(size.h * 1.1, size.w * (size.w < 640 ? 0.74 : 0.86), 560);
-  const place = (g: Guest) => {
-    const height = unit * g.size;
-    const width = height * (200 / 240);
-    return { width, height, left: (g.x / 100) * size.w - width / 2 };
-  };
-  const guest = GUESTS[target]!;
-  const spot = place(guest);
-  const face = { side: spot.width * 0.66, x: spot.left + spot.width / 2, y: size.h - spot.height + spot.height * 0.42 };
-  const pick = (i: number) => {
-    pause.current = 2;
-    setTarget(i);
-  };
-
+  const small = size.w < 640;
+  const tallest = Math.max(...GUESTS.map((g) => g.size));
+  const unit = Math.min((size.h - 60) / tallest, size.w * (small ? 0.74 : 0.86), 560);
   return (
-    <div
-      ref={scene}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        const box = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - box.left) / box.width) * 100;
-        const y = (e.clientY - box.top) / box.height;
-        const nearest = GUESTS.map((g, i) => ({ i, d: Math.abs(g.x - x) + (g.back && y > 0.62 ? 14 : 0) })).sort((a, b) => a.d - b.d)[0]!;
-        pick(nearest.i);
-      }}
-      className="relative size-full select-none"
+    <button
+      ref={scene} type="button" onClick={() => setShots((n) => n + 1)} aria-label="Take the selfie"
+      className="group relative block size-full select-none outline-none"
     >
-      {size.w > 0 && (
-        <>
-          {GUESTS.map((g, i) => {
-            const { width, height, left } = place(g);
-            return (
-              <button
-                key={g.who} type="button" onClick={() => pick(i)} onFocus={() => pick(i)}
-                aria-label={g.name ? `Point the camera at ${g.name}` : 'Point the camera at someone you don’t share a circle with'}
-                className="absolute bottom-0 origin-bottom outline-none transition-transform duration-300 ease-out"
-                style={{ width, height, left, zIndex: target === i ? 2 : undefined, transform: target === i ? 'scale(1.04)' : 'none', animation: `rise 0.7s ${0.12 * (i % 4) + (g.back ? 0 : 0.25)}s cubic-bezier(.2,.9,.3,1.2) both` }}
-              >
-                <Buddy look={g.who} className="size-full" />
-              </button>
-            );
-          })}
-          <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-3 transition-transform duration-500 ease-[cubic-bezier(.3,1.3,.5,1)]" style={{ transform: `translate(${face.x}px, ${face.y}px)` }}>
-            <svg viewBox="0 0 100 100" className="absolute -translate-x-1/2 -translate-y-1/2 overflow-visible transition-[width,height] duration-300" style={{ width: face.side, height: face.side }}>
-              <path d="M0 26V16A16 16 0 0 1 16 0H26M74 0H84A16 16 0 0 1 100 16V26M100 74V84A16 16 0 0 1 84 100H74M26 100H16A16 16 0 0 1 0 84V74" fill="none" stroke={guest.name ? '#fff' : '#15171c'} strokeWidth="5" strokeLinecap="round" strokeOpacity={guest.name ? 1 : 0.45} />
-            </svg>
-            <div key={target} className="absolute -translate-x-1/2" style={{ top: Math.min(face.side * 0.5 + 6, size.h - face.y - (size.w < 640 ? 84 : 116)) }}>
-              {guest.name ? (
-                <div className={`tone-${guest.color} toned animate-slap whitespace-nowrap rounded-[1.1rem] p-1.5 text-center shadow-[0_10px_30px_rgb(0_0_0/.25)] ${guest.color === 'sun' ? 'outline-2 outline-coal' : ''}`} style={{ animationDelay: '0.3s' }}>
-                  <p className="px-3 pb-1 text-xs font-bold sm:text-sm">Hello, I’m</p>
-                  <p className="rounded-xl bg-white px-5 py-1 font-display text-2xl font-extrabold text-coal sm:px-7 sm:py-2 sm:text-4xl">{guest.name}</p>
-                </div>
-              ) : (
-                <p className="animate-slap whitespace-nowrap rounded-full bg-coal px-4 py-2 text-sm font-bold text-white sm:text-base" style={{ animationDelay: '0.3s' }}>No match. Not in your circles.</p>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+      {size.w > 0 && GUESTS.map((g, i) => {
+        const height = unit * g.size;
+        const width = height * (200 / 240);
+        return (
+          <span key={g.who} className="absolute bottom-0 block origin-bottom" style={{ width, height, left: (g.x / 100) * size.w - width / 2, animation: `rise 0.7s ${0.12 * (i % 4) + (g.back ? 0 : 0.25)}s cubic-bezier(.2,.9,.3,1.2) both` }}>
+            <span key={shots} className="block size-full origin-bottom" style={shots ? { animation: `cheese 0.5s ${i * 0.04}s ease-out` } : undefined}><Buddy look={g.who} className="size-full" /></span>
+          </span>
+        );
+      })}
+      {/* In front of everyone, so no shoulder covers a name. */}
+      {size.w > 0 && shots > 0 && GUESTS.map((g, i) => {
+        const height = unit * g.size;
+        const tag = Math.max(unit * (g.back ? 0.05 : 0.064), small ? 13 : 0);
+        return g.name && (
+              <span key={`${g.who}-${shots}`} className="absolute z-3 flex w-0 justify-center" style={{ left: `${g.x}%`, top: size.h - height * 0.34 }}>
+                <span className={`tone-${g.color} toned animate-slap whitespace-nowrap text-center font-display shadow-[0_10px_30px_rgb(0_0_0/.25)]`} style={{ fontSize: tag, borderRadius: '0.6em', padding: '0.18em', animationDelay: `${0.25 + i * 0.09}s`, rotate: `${[-3, 2, -2, 3, 2, -2, 1][i]}deg` }}>
+                  <span className="block font-bold leading-tight" style={{ fontSize: '0.45em', padding: '0.15em 0.6em 0.25em' }}>Hello, I’m</span>
+                  <span className="block bg-white font-extrabold leading-none text-coal" style={{ borderRadius: '0.42em', padding: '0.22em 0.7em 0.3em' }}>{g.name}</span>
+                </span>
+              </span>
+        );
+      })}
+      {shots > 0 && <span key={`flash-${shots}`} aria-hidden="true" className="pointer-events-none fixed inset-0 z-10 bg-white [animation:flash_0.5s_ease-out_both]" />}
+      <span style={{ bottom: unit * tallest + 12 }} className="absolute left-1/2 z-4 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-coal px-4 py-2 text-sm font-bold text-white transition-transform group-hover:scale-105 group-focus-visible:outline-3 group-focus-visible:outline-offset-3 group-focus-visible:outline-cobalt sm:text-base">
+        <Camera className="size-4 sm:size-5" aria-hidden="true" /><span aria-live="polite">{shots > 1 ? `Day ${13 + shots} together` : shots ? 'It counts. Take another?' : 'Say cheese'}</span>
+      </span>
+    </button>
   );
 }

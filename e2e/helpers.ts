@@ -15,7 +15,7 @@ export async function signUp(page: Page, name: string, path = '/signup') {
   await page.getByLabel('Username').fill(username);
   await page.getByLabel(/18 or older/).check();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: /recognise you/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Get tagged in every selfie' })).toBeVisible();
   return username;
 }
 

@@ -7,6 +7,8 @@ import { linkLabel, linkUrl, platformName } from '@/lib/platforms';
 import { api, useAction } from './client';
 import { Confirm } from './confirm';
 import { LinkIcon } from './link-icon';
+import { firstName } from './moments/dates';
+import { DaysTogether } from './moments/together';
 import { NameTag } from './name-tag';
 import { Button, buttonClass, TextArea } from './ui';
 
@@ -42,6 +44,8 @@ export function PersonCard({ card, signedIn, greeting, onGone }: { card: Card; s
           </p>
         )}
       </NameTag>
+
+      {card.days.length > 0 && <DaysTogether name={firstName(card.name)} days={card.days} />}
 
       {signedIn && state !== 'self' && (
         <div className="flex gap-2">

@@ -9,7 +9,7 @@ import { PersonRow } from './person-row';
 import { Sheet } from './sheet';
 import { Button, Field, Panel, Switch } from './ui';
 
-export function InviteButton({ circle, url, qr, canReplace, startOpen }: { circle: { id: string; name: string }; url: string; qr: ReactNode; canReplace: boolean; startOpen: boolean }) {
+export function InviteButton({ circle, url, qr, canReplace, startOpen, quiet }: { quiet: boolean; circle: { id: string; name: string }; url: string; qr: ReactNode; canReplace: boolean; startOpen: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const { run, router, toast } = useAction();
   const close = () => {
@@ -19,7 +19,7 @@ export function InviteButton({ circle, url, qr, canReplace, startOpen }: { circl
   };
   return (
     <>
-      <Button onClick={() => setOpen(true)} className="flex-1"><QrCode className="size-5" /> Invite</Button>
+      <Button variant={quiet ? 'soft' : 'primary'} onClick={() => setOpen(true)} className="flex-1"><QrCode className="size-5" /> Invite</Button>
       <Sheet open={open} onClose={close} title={`Invite people to ${circle.name}`}>
         <div className="mx-auto max-w-72">{qr}</div>
         <p className="mt-3 text-center text-muted">Let people scan this, or send them the link. Anyone who has it can join.</p>

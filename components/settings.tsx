@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { User } from '@/lib/auth';
 import { api, useAction } from './client';
 import { Confirm } from './confirm';
+import { dropAllPhotos } from './moments/photos';
 import { Sheet } from './sheet';
 import { Button, ButtonLink, buttonClass, Field, Panel, Switch } from './ui';
 
@@ -73,7 +74,7 @@ export function Settings({ user, blocked, mail }: { user: User; blocked: { usern
           <a href="/api/me/export" download className={buttonClass({ size: 'sm', variant: 'soft' })}>Download my data</a>
         </div>
         <div className="flex flex-wrap gap-2 border-t pt-4">
-          <Button size="sm" onClick={async () => { if (await run(() => api('POST', '/api/auth/logout'))) { router.replace('/'); router.refresh(); } }}>Sign out</Button>
+          <Button size="sm" onClick={async () => { if (await run(() => api('POST', '/api/auth/logout'))) { await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>Sign out</Button>
           <Button size="sm" variant="ghost" className="!text-danger" onClick={() => setDeleting(true)}>Delete account</Button>
         </div>
       </Section>
@@ -87,8 +88,8 @@ export function Settings({ user, blocked, mail }: { user: User; blocked: { usern
         </form>
       </Sheet>
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">
-        <form className="grid gap-4" onSubmit={async (e) => { e.preventDefault(); const confirm = new FormData(e.currentTarget).get('confirm'); if (await run(() => api('DELETE', '/api/me', { confirm }))) { router.replace('/'); router.refresh(); } }}>
-          <p className="text-muted">Your card, face, photo, links, notes and connections are erased straight away. Circles you own pass to someone else in them. This can’t be undone.</p>
+        <form className="grid gap-4" onSubmit={async (e) => { e.preventDefault(); const confirm = new FormData(e.currentTarget).get('confirm'); if (await run(() => api('DELETE', '/api/me', { confirm }))) { await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>
+          <p className="text-muted">Your card, face, photo, links, notes, moments and connections are erased straight away. Circles you own pass to someone else in them. This can’t be undone.</p>
           <Field name="confirm" label={user.has_password ? 'Your password' : 'Type your email address'} type={user.has_password ? 'password' : 'email'} autoComplete={user.has_password ? 'current-password' : 'off'} required error={errorFor('confirm')} />
           <Button type="submit" variant="danger" busy={busy}>Delete everything</Button>
         </form>

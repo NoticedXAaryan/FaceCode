@@ -10,7 +10,7 @@ import { ending } from '@/lib/time';
 
 export async function generateMetadata({ params }: PageProps<'/join/[code]'>): Promise<Metadata> {
   const circle = await getInvite((await params).code, null);
-  return { title: circle ? `Join ${circle.name}` : 'Invite', description: 'Join on FaceCode and never blank on a name here again.', robots: { index: false }, referrer: 'no-referrer' };
+  return { title: circle ? `Join ${circle.name}` : 'Invite', description: 'Join on FaceCode. One selfie together, and the day counts.', robots: { index: false }, referrer: 'no-referrer' };
 }
 
 export default async function Page({ params }: PageProps<'/join/[code]'>) {

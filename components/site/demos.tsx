@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { Color } from '@/lib/constants';
 import { Buddy, type BuddyName } from '../buddy';
 import { buttonClass, Switch } from '../ui';
 
@@ -90,5 +91,36 @@ export function TagMaker() {
         <Link href="/login" className={buttonClass({ variant: 'ghost' }, '!text-coal hover:!bg-black/10')}>I already have one</Link>
       </div>
     </form>
+  );
+}
+
+const WEEKS = 20;
+type Pal = { who: BuddyName; name: string; color: Color; line: string; on: (week: number, day: number) => boolean };
+const PALS: Pal[] = [
+  { who: 'ben', name: 'Ben', color: 'teal', line: 'Nearly every Sunday. Somebody should tell him he’s your best friend.', on: (w, d) => (d === 6 && w % 7 !== 3) || (d === 2 && w % 5 === 1) },
+  { who: 'maya', name: 'Maya', color: 'sun', line: 'You live together. It shows.', on: (w, d) => (w * 7 + d * 5) % 3 !== 0 && w > 1 },
+  { who: 'otis', name: 'Otis', color: 'tomato', line: 'First Friday of the month, without fail.', on: (w, d) => d === 4 && w % 4 === 2 },
+  { who: 'ines', name: 'Inés', color: 'rose', line: 'Inseparable until October. It’s been nine weeks. Maybe wave?', on: (w, d) => w < 11 && (w * 3 + d * 2) % 5 === 0 },
+];
+
+/** Pick a friend, see your days with them. */
+export function DaysDemo() {
+  const [at, setAt] = useState(0);
+  const pal = PALS[at]!;
+  const cells = Array.from({ length: WEEKS * 7 }, (_, i) => pal.on(Math.floor(i / 7), i % 7));
+  return (
+    <div className="rounded-[2.5rem] bg-card p-5 text-ink shadow-[0_24px_60px_rgb(0_0_0/.18)] sm:p-7">
+      <div role="radiogroup" aria-label="Friend" className="flex gap-2 sm:gap-3">
+        {PALS.map((p, i) => (
+          <button key={p.who} type="button" role="radio" aria-checked={i === at} aria-label={p.name} onClick={() => setAt(i)} className={`tone-${p.color} toned aspect-square w-16 overflow-hidden rounded-full opacity-45 transition-all duration-300 hover:opacity-80 aria-checked:scale-110 aria-checked:opacity-100 aria-checked:outline-3 aria-checked:outline-offset-2 aria-checked:outline-ink sm:w-20`}><Buddy look={p.who} className="mt-[8%] w-full" /></button>
+        ))}
+      </div>
+      <p className="mt-6 font-display text-4xl font-extrabold tracking-tight">{cells.filter(Boolean).length} days with {pal.name}</p>
+      <p aria-live="polite" className="mt-1 min-h-14 text-pretty text-lg text-muted">{pal.line}</p>
+      <div aria-hidden="true" className={`tone-${pal.color} mt-3 grid grid-flow-col grid-rows-7 gap-[3px] sm:gap-1`}>
+        {cells.map((on, i) => <span key={i} className={`aspect-square rounded-[28%] transition-[background-color,scale] duration-300 ${on ? 'scale-100 bg-[var(--tone)]' : 'scale-[.82] bg-sunk'}`} style={{ transitionDelay: `${Math.floor(i / 7) * 14}ms` }} />)}
+      </div>
+      <p className="mt-2 flex justify-between text-sm text-muted"><span>August</span><span>Now</span></p>
+    </div>
   );
 }

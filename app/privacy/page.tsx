@@ -15,22 +15,28 @@ const Rows = ({ rows }: { rows: [string, ReactNode][] }) => (
 
 export default function Privacy() {
   return (
-    <Prose title="Privacy" updated="31 December 2026" intro="Your face is yours. It’s only compared inside circles you joined, you’re told when it happens, and you can erase it in two taps.">
+    <Prose title="Privacy" updated="1 January 2027" intro="Your face is yours. It’s only compared inside circles you joined, you’re told when it happens, and you can erase it in two taps.">
       <h2>Your face</h2>
       <p>Adding your face is optional and we ask for your consent first. Your own device looks at the camera picture and turns it into sets of 128 numbers, called a face template. The picture is then thrown away. It’s never uploaded.</p>
-      <p>We store the template encrypted. It’s biometric data, and we use it for one thing: showing your name to people in your circles. We don’t sell it, share it, use it to train anything, or compare it with anyone outside your circles.</p>
+      <p>We store the template encrypted. It’s biometric data, and we use it for one thing: putting your name on you for people in your circles. We don’t sell it, share it, use it to train anything, or compare it with anyone outside your circles.</p>
       <p>To withdraw your consent, delete your face in <Link href="/settings">Settings</Link>. If you don’t sign in for {KEEP.inactiveFaceMonths} months, we delete it for you.</p>
 
-      <h2>When someone scans</h2>
+      <h2>Selfies and moments</h2>
+      <p>The selfie stays on the phone that took it. We never receive it. A copy with name tags is kept in that browser, and is removed when you sign out there, when the moment is deleted, or when you delete your account.</p>
+      <p>When you count a selfie, we save a moment: who was there, the day, the circle, and the caption if you wrote one. People we recognised are included and told. People added by hand are only included once they say they were there.</p>
+      <p>Only the people in a moment can see it. Everyone else in the circle can see which weeks the circle got together, but not who came or what the caption says. Anyone can take themselves out at any time. Whoever took the selfie can delete the moment for everybody.</p>
+
+      <h2>When a camera looks at you</h2>
       <p>You can only be recognised by someone when all of this is true: you share a circle that hasn’t ended, you’ve both added your faces, you’ve both left recognition on in that circle, and neither of you has blocked the other. Our server checks this every time.</p>
-      <p>When you are recognised, it appears in your Activity with the person’s name and the circle. If the same person keeps scanning you, that’s at most once an hour.</p>
-      <p>A camera sees everyone in front of it, including people who don’t use FaceCode. While scanning, the numbers for each face in view go to our server, are compared with the scanner’s circles, and are discarded within the same request. They’re never saved, and a face we don’t match is only ever reported as “No match”.</p>
+      <p>When you are recognised, it appears in your Activity with the person’s name and the circle. If the same person keeps pointing their camera at you, that’s at most once an hour.</p>
+      <p>A camera sees everyone in front of it, including people who don’t use FaceCode. While the camera is open and recognition is on, the numbers for each face in view go to our server, are compared with the circles of whoever is holding it, and are discarded within the same request. They’re never saved, and a face we don’t match is only ever reported as “No match”.</p>
 
       <h2>What we store</h2>
       <Rows rows={[
         ['Your account', <>Your email address{googleEnabled() && ', your Google account ID if you sign in with Google,'} and a scrambled version of your password that can’t be turned back into it.</>],
         ['Your card', 'Name, username, headline, bio, colour, links, and a photo if you add one. You choose who sees each link. Your card is private unless you make it public.'],
         ['Circles', 'Which ones you’re in, your role, and whether you can be recognised there. Other members can see that you’re in it.'],
+        ['Moments', 'Who was there, which day, which circle and the caption. Kept until someone in it deletes it or takes themselves out. Never the picture, the time or the place.'],
         ['Connections, blocks and notes', 'Notes about people are visible only to you.'],
         ['Recognitions', `Who recognised whom, in which circle, and the latest time. Both people can see it. Erased after ${KEEP.activityDays} days, like the rest of your Activity.`],
         ['Security', `Your sign-ins on each device for up to 60 days, and IP addresses for about ${KEEP.addressHours} hours to stop password guessing.`],

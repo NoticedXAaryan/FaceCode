@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Terms', description: 'The rules for 
 
 export default function Terms() {
   return (
-    <Prose title="Terms" updated="31 December 2026" intro="The short version: be yourself, be over 18, and don’t use this to make anyone uncomfortable.">
+    <Prose title="Terms" updated="1 January 2027" intro="The short version: be yourself, be over 18, and don’t use this to make anyone uncomfortable.">
       <h2>Your account</h2>
       <p>You must be 18 or older. Use your own name or the one people know you by, and keep your password to yourself. You’re responsible for what happens in your account.</p>
 
@@ -25,6 +25,7 @@ export default function Terms() {
       <p>Invite only people who’d expect to be in it, and tell them recognition is optional. Remove anyone who misuses it. Some places have their own rules about face recognition, such as schools and workplaces. If you start a circle there, following them is up to you.</p>
 
       <h2>What you post</h2>
+      <p>Only count a selfie with people who were really there and are happy to be in it. If someone asks to be left out, leave them out.</p>
       <p>Your card and photo stay yours. You let us show them to the people you’ve chosen. Don’t post anything illegal, hateful or that belongs to someone else. We can remove content or close accounts that break these terms.</p>
 
       <h2>Leaving</h2>

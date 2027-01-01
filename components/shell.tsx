@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, CircleDashed, ScanFace, Users, type LucideIcon } from 'lucide-react';
+import { Bell, Camera, House, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -39,12 +39,12 @@ export function Shell({ me, unread: initial, children }: { me: Me; unread: numbe
 
   return (
     <div className="lg:pl-64">
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(env(safe-area-inset-bottom)+4.75rem)] items-stretch gap-1 border-t bg-card px-2 pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-64 lg:flex-col lg:border-r lg:border-t-0 lg:p-4">
+      <nav aria-label="Main" className={`${on('/scan') ? 'max-lg:hidden' : ''} fixed inset-x-0 bottom-0 z-40 flex h-[calc(env(safe-area-inset-bottom)+4.75rem)] items-stretch gap-1 border-t bg-card px-2 pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-64 lg:flex-col lg:border-r lg:border-t-0 lg:p-4`}>
         <Link href="/circles" className="mb-6 hidden px-3 pt-2 lg:block"><Logo /></Link>
-        {item('/circles', 'Circles', CircleDashed)}
+        {item('/circles', 'Home', House)}
         {item('/people', 'People', Users)}
         <Link href="/scan" aria-current={on('/scan') ? 'page' : undefined} className="tone-sun toned relative -top-4 mx-1 grid size-[4.25rem] shrink-0 place-items-center rounded-full border-[5px] border-bg font-display font-bold transition active:scale-95 lg:static lg:order-first lg:mx-0 lg:mb-3 lg:mt-0 lg:flex lg:h-14 lg:w-full lg:justify-center lg:gap-2.5 lg:border-0 lg:text-lg lg:[&]:order-none">
-          <ScanFace className="size-8 lg:size-6" aria-hidden="true" /><span className="sr-only lg:not-sr-only">Scan</span>
+          <Camera className="size-8 lg:size-6" aria-hidden="true" /><span className="sr-only lg:not-sr-only">Selfie</span>
         </Link>
         {item('/activity', 'Activity', Bell)}
         {item('/me', 'Me', null)}

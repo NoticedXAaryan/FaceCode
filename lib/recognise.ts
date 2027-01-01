@@ -5,13 +5,15 @@ import { identify } from './face-match';
 import { NOT_BLOCKED, PERSON, type CircleRef, type Person } from './people';
 
 export type Recognised = Person & { circles: CircleRef[] };
+/** `you` is set when the face is the scanner's own. */
+export type Result = { you: boolean; people: Recognised[] };
 
 /**
- * Compares faces only with people who share a live circle with the scanner,
- * where BOTH have recognition switched on. Everyone else is never even loaded,
- * so "no match" says nothing about who they are or whether they use FaceCode.
+ * Compares faces only with the scanner and with people who share a live circle
+ * with them, where BOTH have recognition switched on. Everyone else is never even
+ * loaded, so "no match" says nothing about who they are or whether they use FaceCode.
  */
-export async function recognise(scannerId: string, faces: number[][]): Promise<Recognised[][]> {
+export async function recognise(scannerId: string, faces: number[][], { tell = true } = {}): Promise<Result[]> {
   const candidates = await q<Recognised & { data: Uint8Array }>(
     `select ${PERSON}, f.data, json_agg(json_build_object('id', c.id, 'name', c.name, 'emoji', c.emoji) order by m.joined_at) as circles
      from fc.members me
@@ -24,7 +26,8 @@ export async function recognise(scannerId: string, faces: number[][]): Promise<R
      group by u.id, f.data`,
     [scannerId],
   );
-  const people = candidates.flatMap((c) => {
+  const own = await q<{ id: string; data: Uint8Array }>('select user_id as id, data from fc.faces where user_id = $1', [scannerId]);
+  const people = [...own, ...candidates].flatMap((c) => {
     try {
       return [{ id: c.id, templates: openTemplates(c.id, c.data) }];
     } catch (error) {
@@ -33,10 +36,14 @@ export async function recognise(scannerId: string, faces: number[][]): Promise<R
     }
   });
   const byId = new Map(candidates.map(({ data: _, ...person }) => [person.id, person]));
-  const results = faces.map((face) => identify(face, people).map((id) => byId.get(id)!));
+  const results = faces.map((face): Result => {
+    const ids = identify(face, people);
+    return { you: ids[0] === scannerId, people: ids[0] === scannerId ? [] : ids.filter((id) => id !== scannerId).map((id) => byId.get(id)!) };
+  });
+  if (!tell) return results;
 
   // Only certain matches are logged, and the person is told at most once an hour per scanner.
-  const certain = new Map(results.filter((r) => r.length === 1).map((r) => [r[0]!.id, r[0]!]));
+  const certain = new Map(results.filter((r) => r.people.length === 1).map((r) => [r.people[0]!.id, r.people[0]!]));
   for (const person of certain.values()) {
     const fresh = await q(
       `insert into fc.recognitions as r (scanner_id, subject_id, circle_id) values ($1, $2, $3)

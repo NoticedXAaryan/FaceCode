@@ -8,8 +8,8 @@ import { appUrl } from '@/lib/env';
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl() ?? 'http://localhost:3000'),
-  title: { default: 'FaceCode: never blank on a name again', template: '%s · FaceCode' },
-  description: 'Point your camera at someone from your club, class or team and see their name. Only in circles you’ve both joined.',
+  title: { default: 'FaceCode: you had to be there', template: '%s · FaceCode' },
+  description: 'The social app that only works in person. Take one selfie with your friends and the day counts for everyone in it.',
   applicationName: 'FaceCode',
   appleWebApp: { capable: true, title: 'FaceCode', statusBarStyle: 'default' },
 };

@@ -19,6 +19,7 @@ export default defineConfig({
       DATABASE_URL: process.env.E2E_DATABASE_URL ?? '',
       APP_SECRET: 'end-to-end-tests-only-0123456789abcdef',
       APP_URL: `http://localhost:${port}`,
+      PHOTO_DIR: process.env.PHOTO_DIR ?? 'test-results/photos',
     },
   },
 });

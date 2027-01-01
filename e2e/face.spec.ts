@@ -52,32 +52,22 @@ test('scan your face once, then be recognised only where you agreed to it', asyn
   // A stranger with an account but no shared circle learns nothing.
   const stranger = await start(scanCam!, 'Sid Stranger');
   await createCircle(stranger, 'Somewhere else');
-  await stranger.goto('/scan?mode=names');
-  await expect(stranger.getByText('Nobody to recognise yet')).toBeVisible();
+  await stranger.goto('/scan');
+  await expect(stranger.getByText('Nobody else here yet')).toBeVisible();
 
   const ana = await start(groupCam!, 'Ana Ruiz');
   await ana.goto(invite);
   await ana.getByRole('button', { name: 'Join circle' }).click();
   await ana.waitForURL(/\/circles\//);
-  await ana.goto('/scan?mode=names');
-  const tag = ana.getByRole('button', { name: /Hello, I’m\s*Ben/ });
-  await expect(tag).toBeVisible({ timeout: 60_000 });
-  await expect(ana.getByText('No match')).toBeVisible({ timeout: 30_000 }); // the person beside him
-  await shot(ana, 'scan');
-  await tag.click({ force: true }); // it follows a moving face, so it is never still
-  await expect(ana.getByRole('dialog').getByRole('heading', { name: 'Ben Okafor' })).toBeVisible();
-  await shot(ana, 'scan-card');
-
-  // Ben is told.
-  await ben.goto('/activity');
-  await expect(ben.getByText(/Ana Ruiz recognised you in Climbing club/)).toBeVisible();
-  await shot(ben, 'activity');
-
   // One selfie, and the day counts for both of them. The picture stays with Ana.
   const posted: string[] = [];
   ana.on('request', (r) => r.method() !== 'GET' && posted.push(r.postData() ?? ''));
   await ana.goto('/scan');
-  await expect(ana.getByText('1 friend in the picture')).toBeVisible({ timeout: 60_000 });
+  await expect(ana.getByText('2 people in the picture')).toBeVisible({ timeout: 60_000 });
+  // The live view names nobody and sends nothing.
+  await ana.waitForTimeout(2500);
+  expect(posted).toEqual([]);
+  await expect(ana.getByText('Ben')).toHaveCount(0);
   await shot(ana, 'selfie');
   await ana.getByRole('button', { name: 'Take the selfie' }).click();
   await expect(ana.getByRole('heading', { name: 'Who was there?' })).toBeVisible({ timeout: 60_000 });
@@ -98,13 +88,19 @@ test('scan your face once, then be recognised only where you agreed to it', asyn
   await expect(ben.getByRole('dialog').getByText('Ana Ruiz')).toBeVisible();
   await expect(ben.getByRole('dialog').getByRole('img', { name: /Selfie/ })).toHaveCount(0);
 
-  // Ben switches recognition off, and the same camera view goes quiet.
+  // Ben is told.
+  await ben.goto('/activity');
+  await expect(ben.getByText(/Ana Ruiz took a selfie with you in it in Climbing club/)).toBeVisible();
+  await shot(ben, 'activity');
+
+  // Ben switches recognition off, and the next selfie doesn't know him.
   await ben.goto(url);
   await ben.getByRole('switch').uncheck({ force: true });
-  await expect(ben.getByText('Nobody here can scan you')).toBeVisible();
-  await ana.goto('/scan?mode=names');
-  await expect(ana.getByText('No match').first()).toBeVisible({ timeout: 60_000 });
-  await expect(tag).toHaveCount(0);
+  await expect(ben.getByText('Nobody’s photos or selfies here find you')).toBeVisible();
+  await ana.goto('/scan');
+  await ana.getByRole('button', { name: 'Take the selfie' }).click();
+  await expect(ana.getByRole('heading', { name: 'Who was there?' })).toBeVisible({ timeout: 60_000 });
+  await expect(ana.getByRole('checkbox', { name: 'Ben Okafor' })).not.toBeChecked();
   expect(benName).toMatch(/^ben_/);
   await Promise.all([enrolCam!.close(), scanCam!.close(), groupCam!.close()]);
 });

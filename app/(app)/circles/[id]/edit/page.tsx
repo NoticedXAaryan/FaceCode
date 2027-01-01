@@ -16,7 +16,7 @@ export default async function Page({ params }: PageProps<'/circles/[id]/edit'>) 
   return (
     <>
       <PageTitle back={<Back href={`/circles/${id}`} />}>Edit circle</PageTitle>
-      <CircleForm initial={{ id, name: circle.name, description: circle.description, emoji: circle.emoji, color: circle.color, ends_at: circle.ends_at?.toISOString() ?? null }} />
+      <CircleForm initial={{ id, name: circle.name, description: circle.description, emoji: circle.emoji, color: circle.color, ends_at: circle.ends_at?.toISOString() ?? null, photos_people: circle.photos_people, photos_unknown: circle.photos_unknown, photos_empty: circle.photos_empty }} />
       {circle.role === 'owner' && <DeleteCircle id={id} name={circle.name} />}
     </>
   );

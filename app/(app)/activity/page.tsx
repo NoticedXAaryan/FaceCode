@@ -11,7 +11,7 @@ export const metadata = { title: 'Activity' };
 
 const say = (n: Notification) =>
   ({
-    recognised: <>recognised you{n.circle && <> in <b>{n.circle}</b></>}</>,
+    recognised: <>took a selfie with you in it{n.circle && <> in <b>{n.circle}</b></>}</>,
     request: n.pending ? <>wants to connect</> : <>asked to connect</>,
     accepted: <>accepted your request</>,
     joined: <>joined <b>{n.circle}</b></>,

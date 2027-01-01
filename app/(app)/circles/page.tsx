@@ -6,6 +6,8 @@ import { requireUser } from '@/lib/auth';
 import { MomentList } from '@/components/moments/list';
 import { Awhile, Run, Week } from '@/components/moments/together';
 import { getCircleDays, getFriends, getMoments } from '@/lib/moments';
+import { PhotoShelf } from '@/components/photos/shelf';
+import { countPhotos, getPhotos } from '@/lib/photos';
 import { getMyCircles } from '@/lib/circles';
 import { ending } from '@/lib/time';
 
@@ -13,28 +15,32 @@ export const metadata = { title: 'Home' };
 
 export default async function Page() {
   const user = await requireUser('/circles');
-  const [circles, friends, moments] = await Promise.all([getMyCircles(user.id), getFriends(user.id), getMoments(user.id, { limit: 4 })]);
+  const [circles, friends, moments, counts, ofMe, forAll] = await Promise.all([
+    getMyCircles(user.id), getFriends(user.id), getMoments(user.id, { limit: 4 }),
+    countPhotos(user.id), getPhotos(user.id, { tab: 'you', limit: 4 }), getPhotos(user.id, { tab: 'everyone', limit: 4 }),
+  ]);
   const days = new Map(await Promise.all(circles.map(async (c) => [c.id, await getCircleDays(c.id)] as const)));
   return (
     <div className="grid gap-7">
       <h1 className="text-4xl font-extrabold tracking-tight">Hi {user.name.split(' ')[0]}</h1>
       {moments.some((m) => !m.confirmed) && <MomentList moments={moments.filter((m) => !m.confirmed)} />}
+      <PhotoShelf path="/photos" counts={counts} you={ofMe} everyone={forAll} hasFace={user.has_face} />
       {friends.length > 0 && <Week friends={friends} />}
       {!user.has_face && circles.length > 0 && (
         <Link href="/me/face" className="flex items-center justify-between gap-4 rounded-3xl bg-card p-5">
-          <span><strong className="block font-display text-lg">Add your face</strong>Then selfies tag you and your friends by themselves.</span>
+          <span><strong className="block font-display text-lg">Add your face</strong>Then photos of you find you, as soon as anyone adds them.</span>
           <span className="rounded-full bg-action px-4 py-2.5 font-display font-bold text-on-action">Add</span>
         </Link>
       )}
       {circles.length === 0 ? (
         <Empty tone="violet" art={<Peek who={['maya', 'otis', 'sam']} />} title="Start your first circle" action={<ButtonLink href="/circles/new">Create a circle</ButtonLink>}>
-          Your flatmates, your five-a-side, the friends you never see enough. Invite them, then take a selfie whenever you’re together. Got an invite? Open the link or scan its code.
+          A trip, a party, your flatmates. Invite them, and everyone drops in the photos they took. Each person gets theirs straight away. Got an invite? Open its link.
         </Empty>
       ) : (
         <>
         <Awhile friends={friends} />
         <section>
-        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">Circles</h2><ButtonLink href="/circles/new" size="sm" variant="soft"><Plus className="size-5" /> New circle</ButtonLink></div>
+        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">Circles</h2><span className="flex gap-2">{friends.length > 0 && <ButtonLink href="/people" size="sm" variant="ghost">People</ButtonLink>}<ButtonLink href="/circles/new" size="sm" variant="soft"><Plus className="size-5" /> New circle</ButtonLink></span></div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {circles.map((c) => {
             const when = ending(c.ends_at, c.ended);

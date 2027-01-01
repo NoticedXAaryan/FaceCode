@@ -24,7 +24,7 @@ export function InviteButton({ circle, url, qr, canReplace, startOpen, quiet }: 
         <div className="mx-auto max-w-72">{qr}</div>
         <p className="mt-3 text-center text-muted">Let people scan this, or send them the link. Anyone who has it can join.</p>
         <div className="mt-4 grid gap-2">
-          <Button onClick={() => run(async () => { if ((await share({ title: circle.name, text: `Join ${circle.name} on FaceCode`, url })) === 'copied') toast('Link copied'); })}><Share2 className="size-5" /> Share link</Button>
+          <Button onClick={() => run(async () => { if ((await share({ title: circle.name, text: `Drop your photos from ${circle.name}, and get the ones you’re in`, url })) === 'copied') toast('Link copied'); })}><Share2 className="size-5" /> Share link</Button>
           <Button variant="soft" onClick={() => run(async () => { await navigator.clipboard.writeText(url); toast('Link copied'); })}><Copy className="size-5" /> <span className="truncate">{url.replace(/^https?:\/\//, '')}</span></Button>
           {canReplace && <Confirm variant="ghost" size="sm" trigger="Replace this invite" title="Replace the invite?" action="Replace invite" onConfirm={() => run(async () => { await api('POST', `/api/circles/${circle.id}/invite`); router.refresh(); toast('New invite ready'); })}>The current link and code stop working straight away. People already here stay.</Confirm>}
         </div>
@@ -35,17 +35,17 @@ export function InviteButton({ circle, url, qr, canReplace, startOpen, quiet }: 
 
 export function RecognisableSwitch({ circleId, me, value, hasFace, ended }: { circleId: string; me: string; value: boolean; hasFace: boolean; ended: boolean }) {
   const [on, setOn] = useState(value);
-  const { run, busy, router } = useAction();
-  if (ended) return <Panel><p className="font-semibold">This circle has ended</p><p className="text-sm text-muted">Nobody can be recognised here any more. The list below stays so you can keep in touch.</p></Panel>;
+  const { run, busy, router, toast } = useAction();
+  if (ended) return <Panel><p className="font-semibold">This circle has ended</p><p className="text-sm text-muted">It takes no new photos and nobody can be recognised here. Photos already added stay until their 30 days are up.</p></Panel>;
   return (
     <Panel>
       <Switch
-        label="Recognise and be recognised here"
-        detail={!hasFace ? 'You haven’t added your face yet, so this has no effect for now.' : on ? 'People here can scan you, and you can scan them.' : 'Nobody here can scan you, and you can’t scan them.'}
+        label="Find me in photos here"
+        detail={!hasFace ? 'You haven’t added your face yet, so this has no effect for now.' : on ? 'Photos and selfies from people here find you, and yours find them.' : 'Nobody’s photos or selfies here find you, and yours don’t find them.'}
         checked={on} disabled={busy}
         onChange={async (next) => {
           setOn(next);
-          if (await run(() => api('PATCH', `/api/circles/${circleId}/members/${me}`, { recognisable: next }))) router.refresh();
+          if (await run(async () => { const { found } = await api<{ found: number }>('PATCH', `/api/circles/${circleId}/members/${me}`, { recognisable: next }); if (found) toast(`We found ${found === 1 ? 'a photo' : `${found} photos`} of you`); })) router.refresh();
           else setOn(!next);
         }}
       />
@@ -99,7 +99,7 @@ export function LeaveCircle({ circleId, me, name, owner, alone }: { circleId: st
   const { run, router } = useAction();
   return (
     <Confirm variant="ghost" trigger={<><LogOut className="size-5" /> Leave circle</>} title={`Leave ${name}?`} action="Leave" onConfirm={() => run(async () => { await api('DELETE', `/api/circles/${circleId}/members/${me}`); router.replace('/circles'); router.refresh(); })}>
-      {alone ? 'You’re the only one here, so the circle will be deleted.' : `People here will stop being able to recognise you.${owner ? ' Ownership passes to the longest-standing admin, or member if there isn’t one.' : ''}`}
+      {alone ? 'You’re the only one here, so the circle and its photos will be deleted.' : `Photos people add from now on won’t find you. The ones you added stay until their 30 days are up.${owner ? ' Ownership passes to the longest-standing admin, or member if there isn’t one.' : ''}`}
     </Confirm>
   );
 }
@@ -109,7 +109,7 @@ export function DeleteCircle({ id, name }: { id: string; name: string }) {
   return (
     <div className="mt-10 border-t pt-6">
       <Confirm trigger="Delete circle" title={`Delete ${name}?`} action="Delete for everyone" onConfirm={() => run(async () => { await api('DELETE', `/api/circles/${id}`); router.replace('/circles'); router.refresh(); })}>
-        It disappears for everyone in it, and nobody can be recognised through it. This can’t be undone.
+        It disappears for everyone in it, along with every photo in it. This can’t be undone.
       </Confirm>
     </div>
   );

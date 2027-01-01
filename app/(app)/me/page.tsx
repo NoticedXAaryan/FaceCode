@@ -21,7 +21,7 @@ export default async function Page() {
       <PageTitle action={<ButtonLink href="/settings" variant="ghost" size="icon" aria-label="Settings"><Settings className="size-6" /></ButtonLink>}>My card</PageTitle>
       <NameTag person={card}>{card.bio && <p className="mt-4 whitespace-pre-line text-pretty">{card.bio}</p>}</NameTag>
       <div className="flex gap-2"><ButtonLink href="/me/edit" variant="soft" className="flex-1"><Pencil className="size-5" /> Edit card</ButtonLink><ShareCode url={url} name={user.name} /></div>
-      {!user.has_face && <Link href="/me/face" className="tone-sun toned rounded-3xl p-5"><strong className="block font-display text-lg">Add your face</strong>Then people in your circles can recognise you, and you can recognise them.</Link>}
+      {!user.has_face && <Link href="/me/face" className="tone-sun toned rounded-3xl p-5"><strong className="block font-display text-lg">Add your face</strong>Then photos of you find you, as soon as anyone in your circles adds them.</Link>}
       <Panel className="text-center">
         <div className="mx-auto max-w-64"><Qr value={url} label="QR code for your card" /></div>
         <p className="mt-3 text-pretty text-muted">{user.is_public ? 'Anyone who scans this sees your card and the links you’ve set to “Anyone”.' : 'Your card is private, so this only works for people in your circles and your connections. '}{!user.is_public && <Link href="/settings#privacy" className="font-semibold text-ink underline underline-offset-4">Change</Link>}</p>

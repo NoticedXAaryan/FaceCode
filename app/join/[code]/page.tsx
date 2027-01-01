@@ -10,7 +10,7 @@ import { ending } from '@/lib/time';
 
 export async function generateMetadata({ params }: PageProps<'/join/[code]'>): Promise<Metadata> {
   const circle = await getInvite((await params).code, null);
-  return { title: circle ? `Join ${circle.name}` : 'Invite', description: 'Join on FaceCode. One selfie together, and the day counts.', robots: { index: false }, referrer: 'no-referrer' };
+  return { title: circle ? `Join ${circle.name}` : 'Invite', description: circle?.photos ? `${circle.photos} photos are waiting. Join and get the ones you’re in.` : 'Everyone drops in their photos. You get the ones you’re in.', robots: { index: false }, referrer: 'no-referrer' };
 }
 
 export default async function Page({ params }: PageProps<'/join/[code]'>) {
@@ -39,12 +39,13 @@ export default async function Page({ params }: PageProps<'/join/[code]'>) {
           <p className="mt-4 text-muted">{circle.host ? `${circle.host} invited you to` : 'You’re invited to'}</p>
           <h1 className="mt-1 text-5xl font-extrabold leading-none tracking-tight">{circle.name}</h1>
           {circle.description && <p className="mt-3 text-pretty">{circle.description}</p>}
+          {circle.photos > 0 && <p className="tone-sun toned mt-5 rounded-2xl px-4 py-3 text-pretty font-display text-xl font-bold leading-snug">{circle.photos === 1 ? 'There’s a photo here already.' : `${circle.photos} photos are here already.`} {user?.has_face ? 'Join to get the ones you’re in.' : 'Scan your face to get the ones you’re in.'}</p>}
           <p className="mt-4 text-sm font-semibold text-muted">{circle.members === 1 ? '1 person' : `${circle.members} people`}{when && ` · ${when}`}</p>
           <div className="mt-6 grid gap-2">
-            {user?.username ? <JoinButton code={code} hasFace={user.has_face} /> : user ? <ButtonLink href={`/welcome?next=${next}`}>Finish your card to join</ButtonLink> : <><ButtonLink href={`/signup?next=${next}`}>Create your card to join</ButtonLink><ButtonLink href={`/login?next=${next}`} variant="ghost">I have an account</ButtonLink></>}
+            {user?.username ? <JoinButton code={code} hasFace={user.has_face} /> : user ? <ButtonLink href={`/welcome?next=${next}`}>Finish your card to join</ButtonLink> : <><ButtonLink href={`/signup?next=${next}`}>Join and get my photos</ButtonLink><ButtonLink href={`/login?next=${next}`} variant="ghost">I have an account</ButtonLink></>}
           </div>
         </div>
-        <p className="mx-auto mt-5 max-w-sm text-pretty text-center text-sm font-medium">People in this circle will see your card. If you’ve added your face, they can recognise you too, until you leave or switch it off.</p>
+        <p className="mx-auto mt-5 max-w-sm text-pretty text-center text-sm font-medium">People in this circle will see your card. If you’ve added your face, photos they add can find you, until you leave or switch it off.</p>
       </div>
     </main>
   );

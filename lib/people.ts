@@ -149,18 +149,3 @@ export const getConnections = (userId: string) =>
      order by lower(u.name)`,
     [userId],
   );
-
-export type Recent = Person & { last_at: Date; circle: string | null };
-/** People you recognised lately and can still see. */
-export const getRecents = (userId: string) =>
-  q<Recent>(
-    `select ${PERSON}, r.last_at, c.name as circle from fc.recognitions r
-     join fc.users u on u.id = r.subject_id left join fc.circles c on c.id = r.circle_id
-     where r.scanner_id = $1 and ${NOT_BLOCKED('$1', 'u.id')}
-       and (u.is_public
-         or exists (select 1 from fc.members a join fc.members b using (circle_id) where a.user_id = $1 and b.user_id = u.id)
-         or exists (select 1 from fc.connections x where x.accepted_at is not null
-                    and ((x.requester_id = $1 and x.addressee_id = u.id) or (x.requester_id = u.id and x.addressee_id = $1))))
-     order by r.last_at desc limit 12`,
-    [userId],
-  );

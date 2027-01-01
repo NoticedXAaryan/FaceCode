@@ -1,12 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import type { PhotoRules } from '@/lib/circles';
 import { EMOJI, type Color } from '@/lib/constants';
 import { api, useAction } from './client';
 import { ColorPicker } from './color-picker';
 import { Button, Field, TextArea } from './ui';
 
-type Initial = { id?: string; name: string; description: string; emoji: string; color: Color; ends_at: string | null };
+type Initial = { id?: string; name: string; description: string; emoji: string; color: Color; ends_at: string | null } & PhotoRules;
+const RULES = [
+  { key: 'photos_people', label: 'Photos of people go to', options: [['people', 'Whoever’s in them'], ['everyone', 'The whole circle']] },
+  { key: 'photos_empty', label: 'Photos with nobody in them go to', options: [['everyone', 'The whole circle'], ['me', 'Nobody, until they’re shared']] },
+  { key: 'photos_unknown', label: 'When there’s a face we don’t know', options: [['ask', 'Ask whoever added it'], ['people', 'Send it to the people we know']] },
+] as const;
 const DURATIONS = [
   { id: 'open', label: 'No end date', days: null },
   { id: 'day', label: '24 hours', days: 1 },
@@ -15,7 +21,7 @@ const DURATIONS = [
 ] as const;
 
 export function CircleForm({ initial }: { initial?: Initial }) {
-  const [form, setForm] = useState(initial ?? { name: '', description: '', emoji: '🎉', color: 'sun' as Color, ends_at: null });
+  const [form, setForm] = useState<Initial>(initial ?? { name: '', description: '', emoji: '🎉', color: 'sun' as Color, ends_at: null, photos_people: 'people', photos_unknown: 'ask', photos_empty: 'everyone' });
   const [duration, setDuration] = useState<string>(initial?.ends_at ? 'keep' : 'open');
   const { run, busy, errorFor, router, toast } = useAction();
 
@@ -31,7 +37,7 @@ export function CircleForm({ initial }: { initial?: Initial }) {
       onSubmit={(e) => {
         e.preventDefault();
         void run(async () => {
-          const body = { name: form.name, description: form.description, emoji: form.emoji, color: form.color, ends_at: endsAt() };
+          const body = { name: form.name, description: form.description, emoji: form.emoji, color: form.color, ends_at: endsAt(), photos_people: form.photos_people, photos_unknown: form.photos_unknown, photos_empty: form.photos_empty };
           if (initial?.id) {
             await api('PATCH', `/api/circles/${initial.id}`, body);
             toast('Circle saved');
@@ -62,7 +68,7 @@ export function CircleForm({ initial }: { initial?: Initial }) {
       <ColorPicker value={form.color} onChange={(color) => setForm({ ...form, color })} />
       <fieldset>
         <legend className="text-sm font-semibold">How long should it last?</legend>
-        <p className="mb-2 text-sm text-muted">When a circle ends, nobody can be recognised through it any more. Good for events.</p>
+        <p className="mb-2 text-sm text-muted">When a circle ends, it stops taking photos and nobody can be recognised through it. Leave time for everyone to add theirs.</p>
         <div className="flex flex-wrap gap-2">
           {[...(initial?.ends_at ? [{ id: 'keep', label: 'Keep current end' }] : []), ...DURATIONS].map((d) => (
             <label key={d.id} className="relative rounded-full border-2 px-4 py-2.5 text-sm font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-3 has-focus-visible:outline-cobalt">
@@ -72,6 +78,24 @@ export function CircleForm({ initial }: { initial?: Initial }) {
         </div>
         {errorFor('ends_at') && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errorFor('ends_at')}</p>}
       </fieldset>
+      <details className="group rounded-3xl bg-card p-5" open={!!initial?.id}>
+        <summary className="cursor-pointer font-display text-lg font-bold">Who gets which photos</summary>
+        <p className="mt-1 text-sm text-muted">These are the defaults. Whoever adds a photo can change it, and anyone in it can take it down. New rules apply to new photos.</p>
+        <div className="mt-4 grid gap-5">
+          {RULES.map((rule) => (
+            <fieldset key={rule.key}>
+              <legend className="mb-2 font-semibold">{rule.label}</legend>
+              <div className="flex flex-wrap gap-2">
+                {rule.options.map(([value, label]) => (
+                  <label key={value} className="relative rounded-full border-2 px-4 py-2.5 text-sm font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-3 has-focus-visible:outline-cobalt">
+                    <input type="radio" name={rule.key} className="sr-only" checked={form[rule.key] === value} onChange={() => setForm({ ...form, [rule.key]: value })} />{label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      </details>
       <Button type="submit" busy={busy}>{initial?.id ? 'Save circle' : 'Create circle'}</Button>
     </form>
   );

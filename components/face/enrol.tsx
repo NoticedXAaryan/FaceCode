@@ -36,6 +36,7 @@ export function Enrol({ hasPhoto, onDone, onSkip }: { hasPhoto: boolean; onDone:
   const [hint, setHint] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [found, setFound] = useState(0);
   const [engine, setEngine] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const { video, ready, problem, retry } = useCamera(stage === 'capture', 'user');
@@ -103,7 +104,7 @@ export function Enrol({ hasPhoto, onDone, onSkip }: { hasPhoto: boolean; onDone:
         if (stop) return;
         if (picture && !hasPhoto) setPhoto(picture.toDataURL('image/jpeg', 0.86));
         setStage('saving');
-        const saved = await run(() => api('PUT', '/api/me/face', { templates, consent: true }));
+        const saved = await run(async () => setFound((await api<{ found: number }>('PUT', '/api/me/face', { templates, consent: true })).found));
         setStage(saved ? 'done' : 'consent');
       } catch (e) {
         console.error(e);
@@ -119,14 +120,14 @@ export function Enrol({ hasPhoto, onDone, onSkip }: { hasPhoto: boolean; onDone:
     return (
       <div className="grid gap-5">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Get tagged in every selfie</h1>
-          <p className="mt-2 text-pretty text-muted">A 10-second scan lets selfies with your circles name everyone in them, including you.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">Get every photo you’re in</h1>
+          <p className="mt-2 text-pretty text-muted">A 10-second scan, and photos your friends add find you by themselves. Yours find them, too.</p>
         </div>
         <ul className="grid gap-3 rounded-3xl bg-card p-5">
           {[
             'The scan happens on this phone. No photo or video from it is sent to us.',
-            'We store an encrypted set of numbers that describes your face, used only to match you inside circles you join.',
-            'People outside your circles can’t identify you, and you’re told whenever someone recognises you.',
+            'We store an encrypted set of numbers that describes your face, used only to find you in photos and selfies from circles you join.',
+            'It can’t be used to look you up. Nobody outside your circles can match you, and you’re told when you’re found.',
             'You can delete it at any time in Settings. It’s erased straight away.',
           ].map((line) => (
             <li key={line} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-leaf" strokeWidth={3.5} aria-hidden="true" /><span>{line}</span></li>
@@ -146,8 +147,8 @@ export function Enrol({ hasPhoto, onDone, onSkip }: { hasPhoto: boolean; onDone:
       <div className="grid justify-items-center gap-5 text-center">
         {photo ? <img src={photo} alt="Your photo from the scan" className="animate-slap size-44 rounded-full object-cover" /> : <span className="tone-leaf toned animate-slap grid size-28 place-items-center rounded-full"><Check className="size-14" strokeWidth={3} aria-hidden="true" /></span>}
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">You’re all set</h1>
-          <p className="mt-2 text-pretty text-muted">{photo ? 'Want this photo on your card too? People in your circles will see it.' : 'People in your circles can recognise you now.'}</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">{found ? `You’re in ${found === 1 ? 'a photo' : `${found} photos`} already` : 'You’re all set'}</h1>
+          <p className="mt-2 text-pretty text-muted">{photo ? 'Want this photo on your card too? People in your circles will see it.' : 'Photos from your circles can find you now.'}</p>
         </div>
         <div className="grid w-full gap-2">
           {photo && (

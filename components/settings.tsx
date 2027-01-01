@@ -7,6 +7,7 @@ import type { User } from '@/lib/auth';
 import { api, useAction } from './client';
 import { Confirm } from './confirm';
 import { dropAllPhotos } from './moments/photos';
+import { forgetAll } from './photos/queue';
 import { Sheet } from './sheet';
 import { Button, ButtonLink, buttonClass, Field, Panel, Switch } from './ui';
 
@@ -43,12 +44,12 @@ export function Settings({ user, blocked, mail }: { user: User; blocked: { usern
   return (
     <div className="grid gap-4">
       <Section title="Your face">
-        <p className="text-pretty text-muted">{user.has_face ? 'People in your circles can recognise you. You can switch this off circle by circle, or delete your face here.' : 'You haven’t added your face, so nobody can recognise you with the camera.'}</p>
+        <p className="text-pretty text-muted">{user.has_face ? 'Photos and selfies from your circles can find you. You can switch this off circle by circle, or delete your face here.' : 'You haven’t added your face, so photos can’t find you.'}</p>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/me/face?next=/settings" variant="soft" size="sm">{user.has_face ? 'Scan again' : 'Add my face'}</ButtonLink>
           {user.has_face && (
             <Confirm size="sm" trigger="Delete my face" title="Delete your face?" action="Delete my face" onConfirm={async () => { if (await run(() => api('DELETE', '/api/me/face'))) { toast('Your face was deleted'); router.refresh(); } }}>
-              It’s erased from our database straight away. Nobody will be able to recognise you, and you won’t be able to recognise others until you add it again.
+              It’s erased from our database straight away. New photos won’t find you, and yours won’t sort themselves, until you add it again. Photos already sent to you stay.
             </Confirm>
           )}
         </div>
@@ -74,7 +75,7 @@ export function Settings({ user, blocked, mail }: { user: User; blocked: { usern
           <a href="/api/me/export" download className={buttonClass({ size: 'sm', variant: 'soft' })}>Download my data</a>
         </div>
         <div className="flex flex-wrap gap-2 border-t pt-4">
-          <Button size="sm" onClick={async () => { if (await run(() => api('POST', '/api/auth/logout'))) { await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>Sign out</Button>
+          <Button size="sm" onClick={async () => { if (await run(() => api('POST', '/api/auth/logout'))) { forgetAll(); await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>Sign out</Button>
           <Button size="sm" variant="ghost" className="!text-danger" onClick={() => setDeleting(true)}>Delete account</Button>
         </div>
       </Section>
@@ -88,7 +89,7 @@ export function Settings({ user, blocked, mail }: { user: User; blocked: { usern
         </form>
       </Sheet>
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">
-        <form className="grid gap-4" onSubmit={async (e) => { e.preventDefault(); const confirm = new FormData(e.currentTarget).get('confirm'); if (await run(() => api('DELETE', '/api/me', { confirm }))) { await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>
+        <form className="grid gap-4" onSubmit={async (e) => { e.preventDefault(); const confirm = new FormData(e.currentTarget).get('confirm'); if (await run(() => api('DELETE', '/api/me', { confirm }))) { forgetAll(); await dropAllPhotos(); router.replace('/'); router.refresh(); } }}>
           <p className="text-muted">Your card, face, photo, links, notes, moments and connections are erased straight away. Circles you own pass to someone else in them. This can’t be undone.</p>
           <Field name="confirm" label={user.has_password ? 'Your password' : 'Type your email address'} type={user.has_password ? 'password' : 'email'} autoComplete={user.has_password ? 'current-password' : 'off'} required error={errorFor('confirm')} />
           <Button type="submit" variant="danger" busy={busy}>Delete everything</Button>

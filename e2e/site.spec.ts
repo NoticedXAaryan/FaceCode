@@ -84,7 +84,7 @@ test('QR codes can be read, and scanning one opens the invite', async ({ browser
   await signUp(guest, 'Gus Guest');
   await guest.getByRole('button', skipFace).click();
   await guest.waitForURL(/circles/);
-  await guest.goto('/scan?mode=names');
+  await guest.goto('/scan');
   await guest.waitForURL(new RegExp(invite));
   await expect(guest.getByText('Quinn Reed invited you to')).toBeVisible();
   await withCamera.close();

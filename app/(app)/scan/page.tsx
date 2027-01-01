@@ -18,7 +18,6 @@ export default async function Page({ searchParams }: PageProps<'/scan'>) {
       canMatch={live.some((c) => c.recognisable && c.members > 1)}
       circles={(shared.length ? shared : live).map(({ id, name, emoji }) => ({ id, name, emoji }))}
       companions={companions}
-      startMode={query.mode === 'names' ? 'names' : 'selfie'}
       startCircle={typeof query.circle === 'string' ? query.circle : null}
     />
   );

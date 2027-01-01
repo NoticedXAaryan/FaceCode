@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = join(root, 'node_modules/@vladmandic/face-api');
-const models = ['tiny_face_detector_model', 'face_landmark_68_model', 'face_recognition_model'];
+const models = ['tiny_face_detector_model', 'ssd_mobilenetv1_model', 'face_landmark_68_model', 'face_recognition_model'];
 
 await mkdir(join(root, 'public/models'), { recursive: true });
 await mkdir(join(root, 'public/vendor'), { recursive: true });
